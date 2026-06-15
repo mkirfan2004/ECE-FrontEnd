@@ -16,6 +16,11 @@ import CustomerDashboard from "./pages/CustomerDashboard";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
+
+import MyServices from "./pages/MyServices";
+import EditService from "./pages/EditService";
+
+
 function App() {
   return (
     <BrowserRouter>
@@ -83,6 +88,24 @@ function App() {
           }
         />
 
+
+
+
+
+            <Route
+  path="/my-services"
+  element={
+    <ProtectedRoute role="vendor">
+      <MyServices />
+    </ProtectedRoute>
+  }
+/>
+
+
+<Route
+  path="/edit-service/:id"
+  element={<EditService />}
+/>
       </Routes>
     </BrowserRouter>
   );

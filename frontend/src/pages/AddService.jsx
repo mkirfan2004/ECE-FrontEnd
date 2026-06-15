@@ -9,7 +9,8 @@ export default function AddService() {
     title: "",
     description: "",
     category: "",
-    price: ""
+    price: "",
+    image: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -17,7 +18,7 @@ export default function AddService() {
   const handleChange = (e) => {
     setForm({
       ...form,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   };
 
@@ -29,20 +30,33 @@ export default function AddService() {
     try {
       const token = localStorage.getItem("token");
 
-      await api.post("/services", form, {
-        headers: {
-          Authorization: `Bearer ${token}`
+      const user = JSON.parse(
+        localStorage.getItem("user") || "{}"
+      );
+
+      await api.post(
+        "/services",
+        {
+          ...form,
+          vendorId: user._id,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
-      });
+      );
 
       alert("Service Created Successfully ✅");
 
-      navigate("/vendor-dashboard");
-
+      navigate("/my-services");
     } catch (err) {
       console.log("Error:", err);
-      alert("Failed to create service ❌");
 
+      alert(
+        err?.response?.data?.message ||
+          "Failed to create service ❌"
+      );
     } finally {
       setLoading(false);
     }
@@ -55,7 +69,6 @@ export default function AddService() {
       </h1>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-
         <input
           type="text"
           name="title"
@@ -78,7 +91,7 @@ export default function AddService() {
         <input
           type="text"
           name="category"
-          placeholder="Category (Wedding, Party, etc)"
+          placeholder="Category"
           value={form.category}
           onChange={handleChange}
           className="w-full border p-3 rounded"
@@ -95,6 +108,15 @@ export default function AddService() {
           required
         />
 
+        <input
+          type="text"
+          name="image"
+          placeholder="Image URL (optional)"
+          value={form.image}
+          onChange={handleChange}
+          className="w-full border p-3 rounded"
+        />
+
         <button
           type="submit"
           disabled={loading}
@@ -102,7 +124,6 @@ export default function AddService() {
         >
           {loading ? "Creating..." : "Create Service"}
         </button>
-
       </form>
     </div>
   );
