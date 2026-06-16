@@ -1,4 +1,6 @@
 const Booking = require("../models/Booking");
+const Service = require("../models/Service");
+const Notification = require("../models/Notification");
 
 // CREATE BOOKING
 const createBooking = async (req, res) => {
@@ -22,7 +24,7 @@ const createBooking = async (req, res) => {
   }
 };
 
-// GET ALL BOOKINGS
+// GET ALL BOOKINGS (ADMIN)
 const getBookings = async (req, res) => {
   try {
     const bookings = await Booking.find()
@@ -37,7 +39,7 @@ const getBookings = async (req, res) => {
   }
 };
 
-// GET MY BOOKINGS
+// GET CUSTOMER BOOKINGS
 const getMyBookings = async (req, res) => {
   try {
     const bookings = await Booking.find({
@@ -54,8 +56,72 @@ const getMyBookings = async (req, res) => {
   }
 };
 
+// GET VENDOR BOOKINGS
+const getVendorBookings = async (req, res) => {
+  try {
+    const vendorId = req.user.id;
+
+    const services = await Service.find({ vendorId });
+
+    const serviceIds = services.map((s) => s._id);
+
+    const bookings = await Booking.find({
+      serviceId: { $in: serviceIds },
+    })
+      .populate("customerId", "name email")
+      .populate("serviceId", "title price category");
+
+    res.json(bookings);
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+// UPDATE BOOKING STATUS + NOTIFICATION
+const updateBookingStatus = async (req, res) => {
+  try {
+    const booking = await Booking.findByIdAndUpdate(
+      req.params.id,
+      { status: req.body.status },
+      { new: true }
+    ).populate("serviceId");
+
+    if (!booking) {
+      return res.status(404).json({
+        message: "Booking not found",
+      });
+    }
+
+    // ✅ NOTIFICATIONS
+
+    if (req.body.status === "Confirmed") {
+      await Notification.create({
+        userId: booking.customerId,
+        message: `🎉 Congratulations! Your booking for ${booking.serviceId.title} has been confirmed.`,
+      });
+    }
+
+    if (req.body.status === "Rejected") {
+      await Notification.create({
+        userId: booking.customerId,
+        message: `😔 Sorry, your booking for ${booking.serviceId.title} was rejected.`,
+      });
+    }
+
+    res.json(booking);
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   createBooking,
   getBookings,
   getMyBookings,
+  getVendorBookings,
+  updateBookingStatus,
 };

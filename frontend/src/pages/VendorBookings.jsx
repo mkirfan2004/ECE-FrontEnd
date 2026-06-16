@@ -18,6 +18,7 @@ export default function VendorBookings() {
           Authorization: `Bearer ${token}`,
         },
       });
+      console.log("Bookings Response:", res.data);
 
       setBookings(res.data || []);
     } catch (err) {

@@ -84,9 +84,7 @@ export default function MyServices() {
               <div className="flex gap-3 mt-5">
                 <button
                   onClick={() =>
-                    navigate(
-                      `/edit-service/${service._id}`
-                    )
+                    navigate(`/vendor/edit-service/${service._id}`)
                   }
                   className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg"
                 >

@@ -27,7 +27,6 @@ export default function VendorDashboard() {
 
       setServices(serviceRes.data || []);
       setBookings(bookingRes.data || []);
-
     } catch (err) {
       console.log(err);
     } finally {
@@ -35,131 +34,91 @@ export default function VendorDashboard() {
     }
   };
 
+  const total = bookings.length;
+  const pending = bookings.filter(b => b.status === "pending").length;
+  const confirmed = bookings.filter(b => b.status === "Confirmed").length;
+  const rejected = bookings.filter(b => b.status === "Rejected").length;
+
   if (loading) {
-    return (
-      <div className="p-10 text-center text-gray-600">
-        Loading Vendor Dashboard...
-      </div>
-    );
+    return <div className="p-10 text-center">Loading Dashboard...</div>;
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-6">
+    <div className="p-6 bg-gray-50 min-h-screen">
 
       {/* HEADER */}
-      <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-8">
-
+      <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold text-gray-800">
           Vendor Dashboard
         </h1>
 
-        <div className="flex gap-3">
-          <button
-            onClick={() => navigate("/add-service")}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow"
-          >
-            + Add Service
-          </button>
-
-          <button
-            onClick={() => navigate("/vendor-bookings")}
-            className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg shadow"
-          >
-            Bookings
-          </button>
-        </div>
+        <button
+          onClick={() => navigate("/vendor/add-service")}
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow"
+        >
+          + Add Service
+        </button>
       </div>
 
-      {/* STATS */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+      {/* STATS GRID */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
 
-        <div className="bg-white shadow-md rounded-xl p-6 border">
+        <div className="bg-white p-5 rounded-xl shadow">
           <p className="text-gray-500">Total Services</p>
-          <h2 className="text-3xl font-bold text-blue-600">
+          <h2 className="text-2xl font-bold text-blue-600">
             {services.length}
           </h2>
         </div>
 
-        <div className="bg-white shadow-md rounded-xl p-6 border">
+        <div className="bg-white p-5 rounded-xl shadow">
           <p className="text-gray-500">Total Bookings</p>
-          <h2 className="text-3xl font-bold text-green-600">
-            {bookings.length}
+          <h2 className="text-2xl font-bold text-purple-600">
+            {total}
+          </h2>
+        </div>
+
+        <div className="bg-white p-5 rounded-xl shadow">
+          <p className="text-gray-500">Pending</p>
+          <h2 className="text-2xl font-bold text-yellow-500">
+            {pending}
+          </h2>
+        </div>
+
+        <div className="bg-white p-5 rounded-xl shadow">
+          <p className="text-gray-500">Confirmed</p>
+          <h2 className="text-2xl font-bold text-green-600">
+            {confirmed}
           </h2>
         </div>
 
       </div>
 
-      {/* SERVICES */}
-      <h2 className="text-xl font-bold mb-4 text-gray-800">
-        My Services
-      </h2>
+      {/* RECENT BOOKINGS */}
+      <div className="bg-white p-6 rounded-xl shadow">
+        <h2 className="text-xl font-bold mb-4">
+          Recent Bookings
+        </h2>
 
-      {services.length === 0 ? (
-        <div className="text-center text-gray-500 p-6 border rounded-lg">
-          No services yet. Create your first service.
-        </div>
-      ) : (
-        <div className="grid md:grid-cols-2 gap-5 mb-10">
-
-          {services.map((s) => (
-            <div
-              key={s._id}
-              className="bg-white border rounded-xl shadow hover:shadow-lg transition p-5"
-            >
-              <h3 className="text-lg font-semibold text-gray-800">
-                {s.title}
-              </h3>
-
-              <p className="text-gray-500 text-sm mt-1">
-                {s.description?.slice(0, 90)}...
-              </p>
-
-              <div className="flex justify-between items-center mt-4">
-                <p className="font-bold text-blue-600">
-                  ₹{s.price}
-                </p>
-
-                <span className="text-xs bg-gray-100 px-2 py-1 rounded">
-                  {s.category}
-                </span>
-              </div>
-            </div>
-          ))}
-
-        </div>
-      )}
-
-      {/* BOOKINGS PREVIEW */}
-      <h2 className="text-xl font-bold mb-4 text-gray-800">
-        Recent Bookings
-      </h2>
-
-      {bookings.length === 0 ? (
-        <div className="text-center text-gray-500 p-6 border rounded-lg">
-          No bookings yet.
-        </div>
-      ) : (
-        <div className="space-y-4">
-
-          {bookings.slice(0, 5).map((b) => (
-            <div
-              key={b._id}
-              className="bg-white border rounded-xl shadow p-5"
-            >
-              <div className="flex justify-between items-center">
-
+        {bookings.length === 0 ? (
+          <p className="text-gray-500">No bookings found</p>
+        ) : (
+          <div className="space-y-3">
+            {bookings.slice(0, 5).map((b) => (
+              <div
+                key={b._id}
+                className="flex justify-between items-center border p-3 rounded-lg"
+              >
                 <div>
-                  <h3 className="font-semibold text-gray-800">
+                  <p className="font-semibold">
                     {b.serviceId?.title}
-                  </h3>
-
+                  </p>
                   <p className="text-sm text-gray-500">
-                    Date: {b.eventDate}
+                    {b.customerId?.name}
                   </p>
                 </div>
 
                 <span
-                  className={`text-sm px-3 py-1 rounded-full font-semibold ${
+                  className={`px-3 py-1 rounded-full text-sm font-semibold ${
                     b.status === "Confirmed"
                       ? "bg-green-100 text-green-700"
                       : b.status === "Rejected"
@@ -169,13 +128,11 @@ export default function VendorDashboard() {
                 >
                   {b.status || "Pending"}
                 </span>
-
               </div>
-            </div>
-          ))}
-
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </div>
 
     </div>
   );

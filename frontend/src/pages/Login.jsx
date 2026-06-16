@@ -40,7 +40,7 @@ export default function Login() {
       // 🔥 ROLE BASED REDIRECT (FINAL FIX)
       switch (user.role) {
         case "vendor":
-          navigate("/vendor-dashboard");
+          navigate("/vendor/dashboard");
           break;
 
         case "customer":

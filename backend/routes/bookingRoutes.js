@@ -4,6 +4,9 @@ const {
   createBooking,
   getBookings,
   getMyBookings,
+  getVendorBookings,
+    updateBookingStatus,
+
 } = require("../controllers/bookingController");
 
 const { protect } = require("../middleware/authMiddleware");
@@ -18,5 +21,10 @@ router.get("/", protect, getBookings);
 
 // Get Logged-in User Bookings
 router.get("/my-bookings", protect, getMyBookings);
+
+// Get Vendor Bookings
+router.get("/vendor", protect, getVendorBookings);
+
+router.put("/:id", protect, updateBookingStatus);
 
 module.exports = router;
