@@ -5,12 +5,21 @@ const userSchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
+      trim: true,
     },
 
     email: {
       type: String,
       required: true,
       unique: true,
+      trim: true,
+      lowercase: true,
+    },
+
+    phone: {
+      type: String,
+      required: true,
+      trim: true,
     },
 
     password: {
@@ -22,6 +31,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ["admin", "vendor", "customer"],
       default: "customer",
+    },
+
+    isPhoneVerified: {
+      type: Boolean,
+      default: false,
     },
   },
   {

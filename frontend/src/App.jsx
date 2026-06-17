@@ -1,15 +1,16 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
+// Public Pages
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
 import Services from "./pages/Services";
 
+// Customer Pages
+import CustomerDashboard from "./pages/CustomerDashboard";
 import Booking from "./pages/Booking";
 import MyBookings from "./pages/MyBookings";
-
-// Customer Dashboard
-import CustomerDashboard from "./pages/CustomerDashboard";
 
 // Vendor Pages
 import VendorDashboard from "./pages/VendorDashboard";
@@ -17,25 +18,28 @@ import VendorBookings from "./pages/VendorBookings";
 import VendorReviews from "./pages/VendorReviews";
 import VendorProfile from "./pages/VendorProfile";
 import VendorSettings from "./pages/VendorSettings";
-
 import AddService from "./pages/AddService";
 import MyServices from "./pages/MyServices";
 import EditService from "./pages/EditService";
 
+// Components
 import ProtectedRoute from "./components/ProtectedRoute";
+
+// Layout
+import VendorLayout from "./layout/VendorLayout";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-
-        {/* ================= PUBLIC ================= */}
+        {/* PUBLIC */}
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/services" element={<Services />} />
 
-        {/* ================= CUSTOMER ================= */}
+        {/* CUSTOMER */}
         <Route
           path="/customer-dashboard"
           element={
@@ -63,79 +67,24 @@ function App() {
           }
         />
 
-        {/* ================= VENDOR ================= */}
+        {/* VENDOR */}
         <Route
-          path="/vendor/dashboard"
+          path="/vendor"
           element={
             <ProtectedRoute role="vendor">
-              <VendorDashboard />
+              <VendorLayout />
             </ProtectedRoute>
           }
-        />
-
-        <Route
-          path="/vendor/add-service"
-          element={
-            <ProtectedRoute role="vendor">
-              <AddService />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/vendor/my-services"
-          element={
-            <ProtectedRoute role="vendor">
-              <MyServices />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/vendor/bookings"
-          element={
-            <ProtectedRoute role="vendor">
-              <VendorBookings />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/vendor/edit-service/:id"
-          element={
-            <ProtectedRoute role="vendor">
-              <EditService />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/vendor/reviews"
-          element={
-            <ProtectedRoute role="vendor">
-              <VendorReviews />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/vendor/profile"
-          element={
-            <ProtectedRoute role="vendor">
-              <VendorProfile />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/vendor/settings"
-          element={
-            <ProtectedRoute role="vendor">
-              <VendorSettings />
-            </ProtectedRoute>
-          }
-        />
-
+        >
+          <Route path="dashboard" element={<VendorDashboard />} />
+          <Route path="add-service" element={<AddService />} />
+          <Route path="my-services" element={<MyServices />} />
+          <Route path="bookings" element={<VendorBookings />} />
+          <Route path="edit-service/:id" element={<EditService />} />
+          <Route path="reviews" element={<VendorReviews />} />
+          <Route path="profile" element={<VendorProfile />} />
+          <Route path="settings" element={<VendorSettings />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

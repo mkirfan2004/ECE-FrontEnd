@@ -9,8 +9,8 @@ export default function Sidebar() {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
 
-    navigate("/login");
-  };
+navigate("/");  
+};
 
   return (
     <div className="fixed left-0 top-0 w-64 h-screen bg-slate-900 text-white flex flex-col">
@@ -27,18 +27,18 @@ export default function Sidebar() {
 
         {/* DASHBOARD (ROLE BASED FIX) */}
         {user.role === "vendor" ? (
-          <NavLink
-            to="/vendor-dashboard"
-            className={({ isActive }) =>
-              `block px-5 py-3 rounded-lg mb-3 transition ${
-                isActive
-                  ? "bg-sky-500 text-white"
-                  : "hover:bg-slate-800"
-              }`
-            }
-          >
-            📊 Vendor Dashboard
-          </NavLink>
+       <NavLink
+  to="/vendor/dashboard"
+  className={({ isActive }) =>
+    `block px-5 py-3 rounded-lg mb-3 transition ${
+      isActive ? "bg-sky-500 text-white" : "hover:bg-slate-800"
+    }`
+  }
+>
+  📊 Vendor Dashboard
+
+
+</NavLink>
         ) : (
           <NavLink
             to="/customer-dashboard"

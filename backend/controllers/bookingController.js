@@ -6,8 +6,48 @@ const Notification = require("../models/Notification");
 const createBooking = async (req, res) => {
   try {
     const { serviceId, eventDate } = req.body;
-
     const customerId = req.user.id;
+
+    const service = await Service.findById(serviceId);
+
+    if (!service) {
+      return res.status(404).json({
+        message: "Service not found",
+      });
+    }
+
+    // Block past dates
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const selectedDate = new Date(eventDate);
+    selectedDate.setHours(0, 0, 0, 0);
+
+    if (selectedDate < today) {
+      return res.status(400).json({
+        message: "Past dates are not allowed",
+      });
+    }
+
+    // Only these categories should block confirmed dates
+    const blockedCategories = ["wedding hall", "mandapam", "mandabam"];
+
+    const serviceCategory = service.category?.toLowerCase().trim();
+
+    if (blockedCategories.includes(serviceCategory)) {
+      const alreadyBooked = await Booking.findOne({
+        serviceId,
+        eventDate,
+        status: "Confirmed",
+      });
+
+      if (alreadyBooked) {
+        return res.status(400).json({
+          message:
+            "This Wedding Hall date is already booked. Please select another date.",
+        });
+      }
+    }
 
     const booking = await Booking.create({
       customerId,
@@ -69,7 +109,8 @@ const getVendorBookings = async (req, res) => {
       serviceId: { $in: serviceIds },
     })
       .populate("customerId", "name email")
-      .populate("serviceId", "title price category");
+      .populate("serviceId", "title price category")
+      .sort({ createdAt: -1 });
 
     res.json(bookings);
   } catch (error) {
@@ -93,8 +134,6 @@ const updateBookingStatus = async (req, res) => {
         message: "Booking not found",
       });
     }
-
-    // ✅ NOTIFICATIONS
 
     if (req.body.status === "Confirmed") {
       await Notification.create({

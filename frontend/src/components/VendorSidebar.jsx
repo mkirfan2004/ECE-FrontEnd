@@ -65,13 +65,16 @@ export default function VendorSidebar() {
         <button
           onClick={() => {
             localStorage.clear();
-            window.location.href = "/login";
+            window.location.href = "/";
           }}
           className="w-full bg-red-600 hover:bg-red-700 py-3 rounded-lg"
         >
           🚪 Logout
+          
         </button>
+        
       </div>
+      
 
     </aside>
   );

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { loginUser } from "../services/authService";
 
 export default function Login() {
@@ -77,13 +77,26 @@ export default function Login() {
         />
 
         <input
-          type="password"
-          placeholder="Enter Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          style={styles.input}
-        />
+  type="password"
+  placeholder="Enter Password"
+  value={password}
+  onChange={(e) => setPassword(e.target.value)}
+  style={styles.input}
+/>
 
+       <div style={{ textAlign: "right" }}>
+  <Link
+    to="/forgot-password"
+    style={{
+      color: "#0284c7",
+      textDecoration: "none",
+      fontSize: "14px",
+      fontWeight: "bold",
+    }}
+  >
+    Forgot Password?
+  </Link>
+</div>
         <button
           type="submit"
           style={styles.button}

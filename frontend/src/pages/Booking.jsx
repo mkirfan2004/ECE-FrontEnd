@@ -11,7 +11,8 @@ export default function Booking() {
   const [eventDate, setEventDate] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Load service details
+  const today = new Date().toISOString().split("T")[0];
+
   useEffect(() => {
     const fetchService = async () => {
       try {
@@ -25,10 +26,14 @@ export default function Booking() {
     fetchService();
   }, [id]);
 
-  // BOOKING FUNCTION (FIXED)
   const handleBooking = async () => {
     if (!eventDate) {
       alert("Please select an event date");
+      return;
+    }
+
+    if (eventDate < today) {
+      alert("Past dates are not allowed ❌");
       return;
     }
 
@@ -49,20 +54,17 @@ export default function Booking() {
         eventDate,
       });
 
-      console.log("Booking Response:", res);
-
-      // IMPORTANT: check response properly
       if (res && res.data) {
         alert("Booking Created Successfully ✅");
         navigate("/my-bookings");
-      } else {
-        throw new Error("Invalid response from server");
       }
-
     } catch (error) {
       console.log("Booking Error:", error);
-      alert("Booking Failed ❌");
 
+      alert(
+        error.response?.data?.message ||
+          "Booking Failed ❌"
+      );
     } finally {
       setLoading(false);
     }
@@ -79,18 +81,11 @@ export default function Booking() {
   return (
     <div className="max-w-3xl mx-auto p-6">
       <div className="bg-white shadow-lg rounded-xl p-6">
+        <h1 className="text-3xl font-bold mb-4">Book Service</h1>
 
-        <h1 className="text-3xl font-bold mb-4">
-          Book Service
-        </h1>
+        <h2 className="text-2xl font-semibold">{service.title}</h2>
 
-        <h2 className="text-2xl font-semibold">
-          {service.title}
-        </h2>
-
-        <p className="text-gray-600 mt-2">
-          {service.description}
-        </p>
+        <p className="text-gray-600 mt-2">{service.description}</p>
 
         <p className="mt-4">
           <strong>Category:</strong> {service.category}
@@ -109,6 +104,7 @@ export default function Booking() {
             type="date"
             className="border rounded-lg p-3 w-full"
             value={eventDate}
+            min={today}
             onChange={(e) => setEventDate(e.target.value)}
           />
         </div>
@@ -120,7 +116,6 @@ export default function Booking() {
         >
           {loading ? "Creating Booking..." : "Confirm Booking"}
         </button>
-
       </div>
     </div>
   );

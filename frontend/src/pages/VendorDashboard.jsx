@@ -16,8 +16,9 @@ export default function VendorDashboard() {
   const fetchData = async () => {
     try {
       const token = localStorage.getItem("token");
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
 
-      const serviceRes = await api.get("/services/my-services", {
+      const serviceRes = await api.get(`/services/my-services/${user._id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -28,16 +29,21 @@ export default function VendorDashboard() {
       setServices(serviceRes.data || []);
       setBookings(bookingRes.data || []);
     } catch (err) {
-      console.log(err);
+      console.log("Dashboard Error:", err);
     } finally {
       setLoading(false);
     }
   };
 
+  const sortedBookings = [...bookings].sort(
+    (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+  );
+
+  const newRequests = sortedBookings.filter((b) => b.status === "pending");
+
   const total = bookings.length;
-  const pending = bookings.filter(b => b.status === "pending").length;
-  const confirmed = bookings.filter(b => b.status === "Confirmed").length;
-  const rejected = bookings.filter(b => b.status === "Rejected").length;
+  const pending = newRequests.length;
+  const confirmed = bookings.filter((b) => b.status === "Confirmed").length;
 
   if (loading) {
     return <div className="p-10 text-center">Loading Dashboard...</div>;
@@ -45,12 +51,8 @@ export default function VendorDashboard() {
 
   return (
     <div className="p-6 bg-gray-50 min-h-screen">
-
-      {/* HEADER */}
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold text-gray-800">
-          Vendor Dashboard
-        </h1>
+        <h1 className="text-3xl font-bold text-gray-800">Vendor Dashboard</h1>
 
         <button
           onClick={() => navigate("/vendor/add-service")}
@@ -60,60 +62,98 @@ export default function VendorDashboard() {
         </button>
       </div>
 
-      {/* STATS GRID */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-
         <div className="bg-white p-5 rounded-xl shadow">
           <p className="text-gray-500">Total Services</p>
-          <h2 className="text-2xl font-bold text-blue-600">
-            {services.length}
-          </h2>
+          <h2 className="text-2xl font-bold text-blue-600">{services.length}</h2>
         </div>
 
         <div className="bg-white p-5 rounded-xl shadow">
           <p className="text-gray-500">Total Bookings</p>
-          <h2 className="text-2xl font-bold text-purple-600">
-            {total}
-          </h2>
+          <h2 className="text-2xl font-bold text-purple-600">{total}</h2>
         </div>
 
         <div className="bg-white p-5 rounded-xl shadow">
           <p className="text-gray-500">Pending</p>
-          <h2 className="text-2xl font-bold text-yellow-500">
-            {pending}
-          </h2>
+          <h2 className="text-2xl font-bold text-yellow-500">{pending}</h2>
         </div>
 
         <div className="bg-white p-5 rounded-xl shadow">
           <p className="text-gray-500">Confirmed</p>
-          <h2 className="text-2xl font-bold text-green-600">
-            {confirmed}
-          </h2>
+          <h2 className="text-2xl font-bold text-green-600">{confirmed}</h2>
         </div>
-
       </div>
 
-      {/* RECENT BOOKINGS */}
-      <div className="bg-white p-6 rounded-xl shadow">
-        <h2 className="text-xl font-bold mb-4">
-          Recent Bookings
-        </h2>
+      <div className="bg-white p-6 rounded-xl shadow mb-8">
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-xl font-bold text-red-600">
+            🔔 New Booking Requests
+          </h2>
 
-        {bookings.length === 0 ? (
+          <button
+            onClick={() => navigate("/vendor/bookings")}
+            className="text-sky-600 font-semibold"
+          >
+            View All
+          </button>
+        </div>
+
+        {newRequests.length === 0 ? (
+          <p className="text-gray-500">No new requests</p>
+        ) : (
+          <div className="space-y-3">
+            {newRequests.slice(0, 5).map((b) => (
+              <div
+                key={b._id}
+                className="border rounded-lg p-4 flex justify-between items-center bg-yellow-50"
+              >
+                <div>
+                  <p className="font-semibold">{b.serviceId?.title}</p>
+
+                  <p className="text-sm text-gray-600">
+                    Customer: {b.customerId?.name || "User"}
+                  </p>
+
+                  <p className="text-sm text-gray-500">
+                    Event Date: {new Date(b.eventDate).toLocaleDateString()}
+                  </p>
+                </div>
+
+                <span className="bg-yellow-200 text-yellow-800 px-3 py-1 rounded-full text-sm font-semibold">
+                  New Request
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="bg-white p-6 rounded-xl shadow">
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-xl font-bold">Recent Bookings</h2>
+
+          <button
+            onClick={() => navigate("/vendor/bookings")}
+            className="text-sky-600 font-semibold"
+          >
+            View All
+          </button>
+        </div>
+
+        {sortedBookings.length === 0 ? (
           <p className="text-gray-500">No bookings found</p>
         ) : (
           <div className="space-y-3">
-            {bookings.slice(0, 5).map((b) => (
+            {sortedBookings.slice(0, 5).map((b) => (
               <div
                 key={b._id}
                 className="flex justify-between items-center border p-3 rounded-lg"
               >
                 <div>
-                  <p className="font-semibold">
-                    {b.serviceId?.title}
-                  </p>
+                  <p className="font-semibold">{b.serviceId?.title}</p>
+
                   <p className="text-sm text-gray-500">
-                    {b.customerId?.name}
+                    Customer: {b.customerId?.name || "User"}
                   </p>
                 </div>
 
@@ -126,14 +166,13 @@ export default function VendorDashboard() {
                       : "bg-yellow-100 text-yellow-700"
                   }`}
                 >
-                  {b.status || "Pending"}
+                  {b.status || "pending"}
                 </span>
               </div>
             ))}
           </div>
         )}
       </div>
-
     </div>
   );
 }
