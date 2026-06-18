@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 
+
 export default function VendorLayout() {
   const navigate = useNavigate();
 

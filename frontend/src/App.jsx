@@ -1,18 +1,15 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-// Public Pages
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 import Services from "./pages/Services";
 
-// Customer Pages
 import CustomerDashboard from "./pages/CustomerDashboard";
 import Booking from "./pages/Booking";
 import MyBookings from "./pages/MyBookings";
 
-// Vendor Pages
 import VendorDashboard from "./pages/VendorDashboard";
 import VendorBookings from "./pages/VendorBookings";
 import VendorReviews from "./pages/VendorReviews";
@@ -22,10 +19,7 @@ import AddService from "./pages/AddService";
 import MyServices from "./pages/MyServices";
 import EditService from "./pages/EditService";
 
-// Components
 import ProtectedRoute from "./components/ProtectedRoute";
-
-// Layout
 import VendorLayout from "./layout/VendorLayout";
 
 function App() {

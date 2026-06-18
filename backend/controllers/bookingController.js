@@ -82,20 +82,15 @@ const getBookings = async (req, res) => {
 // GET CUSTOMER BOOKINGS
 const getMyBookings = async (req, res) => {
   try {
-    const bookings = await Booking.find({
-      customerId: req.user.id,
-    })
-      .populate("serviceId", "title price category")
+    const bookings = await Booking.find({ customerId: req.user.id })
+      .populate("serviceId", "title price category vendorId")
       .sort({ createdAt: -1 });
 
-    res.json(bookings);
+    res.status(200).json(bookings);
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    res.status(500).json({ message: "Failed to fetch bookings" });
   }
 };
-
 // GET VENDOR BOOKINGS
 const getVendorBookings = async (req, res) => {
   try {
@@ -126,7 +121,7 @@ const updateBookingStatus = async (req, res) => {
     const booking = await Booking.findByIdAndUpdate(
       req.params.id,
       { status: req.body.status },
-      { new: true }
+      { returnDocument: "after" }
     ).populate("serviceId");
 
     if (!booking) {

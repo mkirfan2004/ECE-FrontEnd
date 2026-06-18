@@ -17,7 +17,7 @@ router.put("/:id", protect, async (req, res) => {
   const notif = await Notification.findByIdAndUpdate(
     req.params.id,
     { isRead: true },
-    { new: true }
+    { returnDocument: "after" }
   );
 
   res.json(notif);

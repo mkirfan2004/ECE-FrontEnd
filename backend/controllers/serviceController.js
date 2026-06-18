@@ -92,7 +92,7 @@ const updateService = async (req, res) => {
         price: req.body.price,
         image: req.body.image || "",
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!service) {
