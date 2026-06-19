@@ -1,113 +1,103 @@
 import { NavLink, useNavigate } from "react-router-dom";
+import {
+  FaChartPie,
+  FaTools,
+  FaClipboardList,
+  FaHome,
+  FaSignOutAlt,
+  FaBars,
+} from "react-icons/fa";
 
-export default function Sidebar() {
+export default function Sidebar({ isOpen, setIsOpen }) {
   const navigate = useNavigate();
-
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
 
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-
-navigate("/");  
-};
+    navigate("/");
+  };
 
   return (
-    <div className="fixed left-0 top-0 w-64 h-screen bg-slate-900 text-white flex flex-col">
+    <aside
+      className={`fixed top-0 left-0 h-screen ${
+        isOpen ? "w-64" : "w-20"
+      } bg-slate-900 text-white shadow-xl z-50 transition-all duration-300 overflow-hidden`}
+    >
+      <div className="px-4 py-6 border-b border-slate-700">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="min-w-11 h-11 bg-sky-500 rounded-xl flex items-center justify-center text-white font-bold text-xl">
+              E
+            </div>
 
-      {/* Logo */}
-      <div className="p-6 border-b border-slate-700">
-        <h1 className="text-3xl font-bold text-sky-400">
-          Event ECE
-        </h1>
+            {isOpen && (
+              <div className="whitespace-nowrap">
+                <h1 className="text-xl font-bold text-white">Event ECE</h1>
+                <p className="text-sm text-slate-400">Customer Panel</p>
+              </div>
+            )}
+          </div>
+
+          {isOpen && (
+            <button
+              onClick={() => setIsOpen(false)}
+              className="text-slate-300 hover:text-white"
+            >
+              <FaBars />
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* MENU */}
-      <div className="flex-1 p-4">
-
-        {/* DASHBOARD (ROLE BASED FIX) */}
-        {user.role === "vendor" ? (
-       <NavLink
-  to="/vendor/dashboard"
-  className={({ isActive }) =>
-    `block px-5 py-3 rounded-lg mb-3 transition ${
-      isActive ? "bg-sky-500 text-white" : "hover:bg-slate-800"
-    }`
-  }
->
-  📊 Vendor Dashboard
-
-
-</NavLink>
-        ) : (
-          <NavLink
-            to="/customer-dashboard"
-            className={({ isActive }) =>
-              `block px-5 py-3 rounded-lg mb-3 transition ${
-                isActive
-                  ? "bg-sky-500 text-white"
-                  : "hover:bg-slate-800"
-              }`
-            }
+      {!isOpen && (
+        <div className="px-4 pt-4">
+          <button
+            onClick={() => setIsOpen(true)}
+            className="w-full flex justify-center p-3 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white"
           >
-            📊 Customer Dashboard
-          </NavLink>
-        )}
+            <FaBars className="text-lg" />
+          </button>
+        </div>
+      )}
 
-        {/* SERVICES */}
-        <NavLink
-          to="/services"
-          className={({ isActive }) =>
-            `block px-5 py-3 rounded-lg mb-3 transition ${
-              isActive
-                ? "bg-sky-500 text-white"
-                : "hover:bg-slate-800"
-            }`
-          }
-        >
-          🛠 Services
+      <nav className="px-4 py-6 space-y-2">
+        <NavLink to="/customer-dashboard" className={linkClass}>
+          <FaChartPie className="text-lg min-w-6" />
+          {isOpen && <span className="ml-3">Dashboard</span>}
         </NavLink>
 
-        {/* BOOKINGS */}
-        <NavLink
-          to="/my-bookings"
-          className={({ isActive }) =>
-            `block px-5 py-3 rounded-lg mb-3 transition ${
-              isActive
-                ? "bg-sky-500 text-white"
-                : "hover:bg-slate-800"
-            }`
-          }
-        >
-          📋 My Bookings
+        <NavLink to="/services" className={linkClass}>
+          <FaTools className="text-lg min-w-6" />
+          {isOpen && <span className="ml-3">Services</span>}
         </NavLink>
 
-        {/* HOME */}
-        <NavLink
-          to="/"
-          className={({ isActive }) =>
-            `block px-5 py-3 rounded-lg mb-3 transition ${
-              isActive
-                ? "bg-sky-500 text-white"
-                : "hover:bg-slate-800"
-            }`
-          }
-        >
-          🏠 Home
+        <NavLink to="/my-bookings" className={linkClass}>
+          <FaClipboardList className="text-lg min-w-6" />
+          {isOpen && <span className="ml-3">My-Bookings</span>}
         </NavLink>
 
-      </div>
+        <NavLink to="/" className={linkClass}>
+          <FaHome className="text-lg min-w-6" />
+          {isOpen && <span className="ml-3">Home</span>}
+        </NavLink>
+      </nav>
 
-      {/* LOGOUT */}
-      <div className="p-4 border-t border-slate-700">
+      <div className="absolute bottom-6 left-0 w-full px-4">
         <button
           onClick={handleLogout}
-          className="w-full bg-red-500 hover:bg-red-600 text-white py-3 rounded-lg font-semibold"
+          className="w-full flex items-center px-3 py-3 rounded-xl text-red-300 hover:bg-red-500 hover:text-white transition-all"
         >
-          🚪 Logout
+          <FaSignOutAlt className="text-lg min-w-6" />
+          {isOpen && <span className="ml-3">Logout</span>}
         </button>
       </div>
-
-    </div>
+    </aside>
   );
 }
+
+const linkClass = ({ isActive }) =>
+  `flex items-center px-3 py-3 rounded-xl transition-all duration-200 ${
+    isActive
+      ? "bg-sky-500 text-white shadow-lg"
+      : "text-slate-300 hover:bg-slate-800 hover:text-white"
+  }`;

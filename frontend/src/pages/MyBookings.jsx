@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import DashboardLayout from "../layout/DashboardLayout";
 import { getMyBookings } from "../services/bookingService";
 import { createReview } from "../services/reviewService";
 
@@ -7,6 +6,7 @@ export default function MyBookings() {
   const [bookings, setBookings] = useState([]);
   const [rating, setRating] = useState({});
   const [comment, setComment] = useState({});
+  const [reviewedBookings, setReviewedBookings] = useState({});
 
   useEffect(() => {
     fetchBookings();
@@ -39,6 +39,11 @@ export default function MyBookings() {
 
       alert("Review submitted successfully ✅");
 
+      setReviewedBookings({
+        ...reviewedBookings,
+        [booking._id]: true,
+      });
+
       setRating({ ...rating, [booking._id]: "" });
       setComment({ ...comment, [booking._id]: "" });
     } catch (error) {
@@ -48,35 +53,35 @@ export default function MyBookings() {
   };
 
   return (
-    <DashboardLayout>
-      <div>
-        <h1 className="text-3xl font-bold mb-6">My Bookings</h1>
+    <div>
+      <h1 className="text-3xl font-bold mb-6">My Bookings</h1>
 
-        {bookings.length === 0 ? (
-          <div className="bg-white p-6 rounded-xl shadow">
-            No bookings found.
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {bookings.map((booking) => (
-              <div key={booking._id} className="bg-white p-5 rounded-xl shadow">
-                <h2 className="text-xl font-bold">
-                  {booking.serviceId?.title || "Service"}
-                </h2>
+      {bookings.length === 0 ? (
+        <div className="bg-white p-6 rounded-xl shadow">
+          No bookings found.
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {bookings.map((booking) => (
+            <div key={booking._id} className="bg-white p-5 rounded-xl shadow">
+              <h2 className="text-xl font-bold">
+                {booking.serviceId?.title || "Service"}
+              </h2>
 
-                <p className="mt-2">
-                  Event Date:{" "}
-                  {new Date(booking.eventDate).toLocaleDateString()}
-                </p>
+              <p className="mt-2">
+                Event Date:{" "}
+                {new Date(booking.eventDate).toLocaleDateString()}
+              </p>
 
-                <p className="mt-2">
-                  Status:{" "}
-                  <span className="font-semibold text-yellow-600">
-                    {booking.status}
-                  </span>
-                </p>
+              <p className="mt-2">
+                Status:{" "}
+                <span className="font-semibold text-yellow-600">
+                  {booking.status}
+                </span>
+              </p>
 
-                {booking.status === "Completed" && (
+              {booking.status === "Completed" &&
+                !reviewedBookings[booking._id] && (
                   <div className="mt-5 border-t pt-4">
                     <h3 className="font-bold mb-3">Write a Review</h3>
 
@@ -118,11 +123,17 @@ export default function MyBookings() {
                     </button>
                   </div>
                 )}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </DashboardLayout>
+
+              {booking.status === "Completed" &&
+                reviewedBookings[booking._id] && (
+                  <p className="mt-4 text-sm font-semibold text-green-600">
+                    Review submitted ✅
+                  </p>
+                )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

@@ -21,6 +21,7 @@ import EditService from "./pages/EditService";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import VendorLayout from "./layout/VendorLayout";
+import CustomerLayout from "./layout/CustomerLayout";
 
 function App() {
   return (
@@ -31,35 +32,20 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/services" element={<Services />} />
 
         {/* CUSTOMER */}
         <Route
-          path="/customer-dashboard"
           element={
             <ProtectedRoute role="customer">
-              <CustomerDashboard />
+              <CustomerLayout />
             </ProtectedRoute>
           }
-        />
-
-        <Route
-          path="/my-bookings"
-          element={
-            <ProtectedRoute role="customer">
-              <MyBookings />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/booking/:id"
-          element={
-            <ProtectedRoute role="customer">
-              <Booking />
-            </ProtectedRoute>
-          }
-        />
+        >
+          <Route path="/customer-dashboard" element={<CustomerDashboard />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/my-bookings" element={<MyBookings />} />
+          <Route path="/booking/:id" element={<Booking />} />
+        </Route>
 
         {/* VENDOR */}
         <Route

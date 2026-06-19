@@ -84,7 +84,7 @@ export default function VendorBookings() {
                 </span>
               </p>
 
-              {b.status === "pending" || !b.status ? (
+              {!b.status || b.status.toLowerCase() === "pending" ? (
                 <div className="flex gap-2 mt-4">
                   <button
                     onClick={() => updateStatus(b._id, "Confirmed")}
