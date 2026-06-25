@@ -98,10 +98,12 @@ export default function VendorLayout() {
             {isOpen && <span className="ml-3">Profile</span>}
           </NavLink>
 
-          <NavLink to="/vendor/settings" className={linkClass}>
-            <FaCog className="text-lg min-w-6" />
-            {isOpen && <span className="ml-3">Settings</span>}
-          </NavLink>
+          <NavLink to="/" className={linkClass}>
+  <FaHome className="text-lg min-w-6" />
+  {isOpen && <span className="ml-3">Home</span>}
+</NavLink>
+
+          
         </nav>
 
         

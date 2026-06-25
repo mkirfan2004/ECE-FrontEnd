@@ -126,7 +126,7 @@ export default function Home() {
             </p>
 
             <h1 className="text-5xl md:text-6xl font-extrabold mb-6">
-              EVENT EACE
+              EVENT EASE
             </h1>
 
             <p className="text-xl md:text-2xl text-gray-200 mb-8">
@@ -186,11 +186,11 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-10 items-center">
           <div>
             <h2 className="text-4xl font-bold mb-6">
-              Why Choose EVENT EACE?
+              Why Choose EVENT EASE?
             </h2>
 
             <p className="text-gray-600 mb-6">
-              EVENT EACE helps customers book event services easily and helps
+              EVENT EASE helps customers book event services easily and helps
               vendors manage their business professionally.
             </p>
 
@@ -219,7 +219,7 @@ export default function Home() {
 
       {/* FOOTER */}
       <footer className="bg-slate-900 text-white py-6 text-center">
-        <p>© 2026 EVENT EACE. All Rights Reserved.</p>
+        <p>© 2026 EVENT EASE. All Rights Reserved.</p>
       </footer>
     </div>
   );

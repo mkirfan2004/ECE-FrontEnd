@@ -103,10 +103,10 @@ export default function Topbar() {
     <header className="h-16 bg-white/90 backdrop-blur shadow-sm border-b border-gray-200 px-6 flex items-center justify-between">
       <div>
         <h2 className="text-xl font-bold text-slate-800">
-          Customer Dashboard
+          {user?.role === "vendor" ? "Vendor Dashboard" : "Customer Dashboard"}
         </h2>
         <p className="text-sm text-gray-500">
-          Welcome back, {user?.name || "Customer"}
+    Welcome back, {user?.name || "User"}
         </p>
       </div>
 

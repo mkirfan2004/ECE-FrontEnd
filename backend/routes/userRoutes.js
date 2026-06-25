@@ -1,9 +1,21 @@
 const express = require("express");
-const { getProfile } = require("../controllers/userController");
 const { protect } = require("../middleware/authMiddleware");
+
+const {
+  getProfile,
+  updateProfile,
+  sendPhoneOtp,
+  verifyPhoneOtp,
+} = require("../controllers/userController");
 
 const router = express.Router();
 
 router.get("/profile", protect, getProfile);
+
+router.put("/profile", protect, updateProfile);
+
+// Phone Update OTP
+router.post("/send-phone-otp", protect, sendPhoneOtp);
+router.post("/verify-phone-otp", protect, verifyPhoneOtp);
 
 module.exports = router;

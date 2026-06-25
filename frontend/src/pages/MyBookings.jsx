@@ -124,12 +124,12 @@ export default function MyBookings() {
                   </div>
                 )}
 
-              {booking.status === "Completed" &&
-                reviewedBookings[booking._id] && (
-                  <p className="mt-4 text-sm font-semibold text-green-600">
-                    Review submitted ✅
-                  </p>
-                )}
+            {booking.status === "Completed" &&
+  (booking.isReviewed || reviewedBookings[booking._id]) && (
+    <div className="mt-5 bg-green-50 border border-green-200 text-green-700 rounded-xl p-3 font-medium">
+      ✅ You have already submitted a review for this booking.
+    </div>
+)}
             </div>
           ))}
         </div>

@@ -1,18 +1,18 @@
-import VendorLayout from "../layout/VendorLayout";
-
 export default function VendorReviews() {
   return (
-    <VendorLayout>
-      <div className="p-6">
-        <h1 className="text-2xl font-bold mb-2">Customer Reviews</h1>
-        <p className="text-gray-600 mb-6">
-          View reviews and ratings from customers.
+    <div className="max-w-7xl mx-auto">
+      <div className="bg-gradient-to-r from-slate-900 to-sky-600 rounded-2xl p-8 text-white shadow-lg mb-8">
+        <h1 className="text-3xl font-bold">Customer Reviews</h1>
+        <p className="text-sky-100 mt-2">
+          View reviews and ratings from your customers.
         </p>
-
-        <div className="bg-white rounded-xl shadow p-6">
-          <p className="text-gray-500">No reviews yet.</p>
-        </div>
       </div>
-    </VendorLayout>
+
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <p className="text-gray-500 text-center">
+          No reviews yet.
+        </p>
+      </div>
+    </div>
   );
 }
