@@ -23,11 +23,67 @@ const bookingSchema = new mongoose.Schema(
       type: String,
       enum: [
         "pending",
+        "vendor_approved",
+        "vendor_rejected",
+        "payment_pending",
+        "payment_done",
         "confirmed",
+        "admin_rejected",
         "completed",
         "cancelled",
       ],
       default: "pending",
+    },
+
+    vendorDecisionAt: {
+      type: Date,
+      default: null,
+    },
+
+    adminDecisionAt: {
+      type: Date,
+      default: null,
+    },
+
+    paymentStatus: {
+      type: String,
+      enum: ["not_required", "pending", "paid", "verified", "failed"],
+      default: "not_required",
+    },
+
+    paymentMethod: {
+      type: String,
+      default: "GPay / UPI",
+    },
+
+    paymentAmount: {
+      type: Number,
+      default: 0,
+    },
+
+    upiId: {
+      type: String,
+      default: "eventece@okaxis",
+    },
+
+    transactionId: {
+      type: String,
+      default: "",
+    },
+
+    paymentScreenshot: {
+      type: String,
+      default: "",
+    },
+
+    paymentRequestedAt: {
+      type: Date,
+      default: null,
+    },
+
+    paymentVerifiedAt: {
+      type: Date,
+      default: null,
     },
   },
   {

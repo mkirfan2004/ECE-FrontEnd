@@ -9,6 +9,7 @@ import Services from "./pages/Services";
 import CustomerDashboard from "./pages/CustomerDashboard";
 import Booking from "./pages/Booking";
 import MyBookings from "./pages/MyBookings";
+import CustomerProfile from "./pages/CustomerProfile";
 
 import VendorDashboard from "./pages/VendorDashboard";
 import VendorBookings from "./pages/VendorBookings";
@@ -18,11 +19,14 @@ import AddService from "./pages/AddService";
 import MyServices from "./pages/MyServices";
 import EditService from "./pages/EditService";
 
+import AdminBookings from "./pages/AdminBookings";
+import AdminLayout from "./layout/AdminLayout";
+import AdminDashboard from "./pages/AdminDashboard";
+
+
 import ProtectedRoute from "./components/ProtectedRoute";
 import VendorLayout from "./layout/VendorLayout";
 import CustomerLayout from "./layout/CustomerLayout";
-import CustomerProfile from "./pages/CustomerProfile";
-
 
 function App() {
   return (
@@ -46,8 +50,7 @@ function App() {
           <Route path="/services" element={<Services />} />
           <Route path="/my-bookings" element={<MyBookings />} />
           <Route path="/booking/:id" element={<Booking />} />
-            <Route path="/customer/profile" element={<CustomerProfile />} />
-
+          <Route path="/customer/profile" element={<CustomerProfile />} />
         </Route>
 
         {/* VENDOR */}
@@ -66,8 +69,20 @@ function App() {
           <Route path="edit-service/:id" element={<EditService />} />
           <Route path="reviews" element={<VendorReviews />} />
           <Route path="profile" element={<VendorProfile />} />
-
         </Route>
+
+        {/* SUPER ADMIN */}
+<Route
+  path="/admin"
+  element={
+    <ProtectedRoute role="admin">
+      <AdminLayout />
+    </ProtectedRoute>
+  }
+>
+  <Route path="dashboard" element={<AdminDashboard />} />
+  <Route path="bookings" element={<AdminBookings />} />
+</Route>
       </Routes>
     </BrowserRouter>
   );

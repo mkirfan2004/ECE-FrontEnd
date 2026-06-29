@@ -6,6 +6,7 @@ import {
   FaCheckCircle,
   FaTimesCircle,
   FaClipboardList,
+  FaMoneyBillWave,
 } from "react-icons/fa";
 import api from "../services/api";
 
@@ -42,7 +43,7 @@ export default function VendorBookings() {
       const token = localStorage.getItem("token");
 
       await api.put(
-        `/bookings/${id}`,
+        `/bookings/${id}/vendor-status`,
         { status },
         {
           headers: {
@@ -51,7 +52,12 @@ export default function VendorBookings() {
         }
       );
 
-      alert(`Booking ${status} ✅`);
+      alert(
+        status === "vendor_approved"
+          ? "Booking approved and sent to Super Admin ✅"
+          : "Booking rejected and sent to Super Admin ❌"
+      );
+
       fetchBookings();
     } catch (err) {
       console.log(err);
@@ -63,10 +69,33 @@ export default function VendorBookings() {
     const value = (status || "").toLowerCase();
 
     if (value === "confirmed") return "bg-green-100 text-green-700";
-    if (value === "rejected") return "bg-red-100 text-red-700";
-    if (value === "completed") return "bg-blue-100 text-blue-700";
+    if (value === "vendor_approved") return "bg-blue-100 text-blue-700";
+    if (value === "vendor_rejected") return "bg-red-100 text-red-700";
+    if (value === "payment_pending") return "bg-orange-100 text-orange-700";
+    if (value === "payment_done") return "bg-indigo-100 text-indigo-700";
+    if (value === "admin_rejected") return "bg-red-100 text-red-700";
+    if (value === "completed") return "bg-purple-100 text-purple-700";
+    if (value === "cancelled") return "bg-gray-100 text-gray-700";
 
     return "bg-yellow-100 text-yellow-700";
+  };
+
+  const formatStatus = (status) => {
+    const value = status || "pending";
+
+    const labels = {
+      pending: "Pending",
+      vendor_approved: "Vendor Approved - Waiting Admin",
+      vendor_rejected: "Vendor Rejected - Waiting Admin",
+      payment_pending: "Payment Pending",
+      payment_done: "Payment Submitted - Waiting Verification",
+      confirmed: "Confirmed by Super Admin",
+      admin_rejected: "Rejected by Super Admin",
+      completed: "Completed",
+      cancelled: "Cancelled",
+    };
+
+    return labels[value] || value;
   };
 
   const sortedBookings = [...bookings].sort(
@@ -100,7 +129,8 @@ export default function VendorBookings() {
       <div className="bg-gradient-to-r from-slate-900 to-sky-600 rounded-2xl p-8 text-white shadow-lg mb-8">
         <h1 className="text-3xl font-bold">Vendor Bookings</h1>
         <p className="text-sky-100 mt-2">
-          Manage customer booking requests and update booking status.
+          Approve or reject requests. Final confirmation happens after Super
+          Admin verifies customer payment.
         </p>
       </div>
 
@@ -124,9 +154,14 @@ export default function VendorBookings() {
           >
             <option value="all">All Bookings</option>
             <option value="pending">Pending</option>
+            <option value="vendor_approved">Vendor Approved</option>
+            <option value="vendor_rejected">Vendor Rejected</option>
+            <option value="payment_pending">Payment Pending</option>
+            <option value="payment_done">Payment Done</option>
             <option value="confirmed">Confirmed</option>
-            <option value="rejected">Rejected</option>
+            <option value="admin_rejected">Admin Rejected</option>
             <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
           </select>
         </div>
       </div>
@@ -140,6 +175,7 @@ export default function VendorBookings() {
           {filteredBookings.map((b) => {
             const status = (b.status || "pending").toLowerCase();
             const isPending = status === "pending";
+            const isConfirmed = status === "confirmed";
 
             return (
               <div
@@ -163,7 +199,7 @@ export default function VendorBookings() {
                             b.status
                           )}`}
                         >
-                          {b.status || "Pending"}
+                          {formatStatus(b.status)}
                         </span>
                       </div>
                     </div>
@@ -179,14 +215,50 @@ export default function VendorBookings() {
                         Event Date:{" "}
                         {new Date(b.eventDate).toLocaleDateString()}
                       </p>
+
+                      {(status === "payment_pending" ||
+                        status === "payment_done" ||
+                        status === "confirmed") && (
+                        <p className="flex items-center gap-2">
+                          <FaMoneyBillWave className="text-sky-500" />
+                          Payment: {b.paymentStatus || "pending"} | ₹
+                          {b.paymentAmount || b.serviceId?.price || 0}
+                        </p>
+                      )}
+
+                      {status === "payment_done" && (
+                        <p className="font-semibold text-indigo-700">
+                          Transaction ID: {b.transactionId || "Not available"}
+                        </p>
+                      )}
+
+                      {isConfirmed && (
+                        <>
+                          <p className="text-green-700 font-semibold">
+                            Email: {b.customerId?.email || "Not available"}
+                          </p>
+                          <p className="text-green-700 font-semibold">
+                            Phone: {b.customerId?.phone || "Not available"}
+                          </p>
+                        </>
+                      )}
                     </div>
+
+                    {!isConfirmed && (
+                      <p className="mt-3 text-xs text-gray-400">
+                        Contact details will show only after Super Admin
+                        verifies payment and confirms this booking.
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex gap-3">
                     {isPending ? (
                       <>
                         <button
-                          onClick={() => updateStatus(b._id, "Confirmed")}
+                          onClick={() =>
+                            updateStatus(b._id, "vendor_approved")
+                          }
                           className="flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-xl font-semibold transition"
                         >
                           <FaCheckCircle />
@@ -194,7 +266,9 @@ export default function VendorBookings() {
                         </button>
 
                         <button
-                          onClick={() => updateStatus(b._id, "Rejected")}
+                          onClick={() =>
+                            updateStatus(b._id, "vendor_rejected")
+                          }
                           className="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl font-semibold transition"
                         >
                           <FaTimesCircle />

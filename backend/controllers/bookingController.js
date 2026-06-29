@@ -12,9 +12,7 @@ const createBooking = async (req, res) => {
     const service = await Service.findById(serviceId);
 
     if (!service) {
-      return res.status(404).json({
-        message: "Service not found",
-      });
+      return res.status(404).json({ message: "Service not found" });
     }
 
     const today = new Date();
@@ -24,9 +22,7 @@ const createBooking = async (req, res) => {
     selectedDate.setHours(0, 0, 0, 0);
 
     if (selectedDate < today) {
-      return res.status(400).json({
-        message: "Past dates are not allowed",
-      });
+      return res.status(400).json({ message: "Past dates are not allowed" });
     }
 
     const blockedCategories = ["wedding hall", "mandapam", "mandabam"];
@@ -36,7 +32,7 @@ const createBooking = async (req, res) => {
       const alreadyBooked = await Booking.findOne({
         serviceId,
         eventDate,
-        status: "Confirmed",
+        status: "confirmed",
       });
 
       if (alreadyBooked) {
@@ -52,47 +48,71 @@ const createBooking = async (req, res) => {
       serviceId,
       eventDate,
       status: "pending",
+      paymentStatus: "not_required",
+      paymentAmount: service.price || 0,
+      upiId: "eventece@okaxis",
+    });
+
+    await Notification.create({
+      userId: service.vendorId,
+      message: "New booking request received. Please review it.",
     });
 
     res.status(201).json(booking);
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    res.status(500).json({ message: error.message });
   }
 };
 
-// GET ALL BOOKINGS
+// GET ALL BOOKINGS - SUPER ADMIN
 const getBookings = async (req, res) => {
   try {
     const bookings = await Booking.find()
-      .populate("customerId", "name email")
-      .populate("serviceId", "title price")
+      .populate("customerId", "name email phone")
+      .populate({
+        path: "serviceId",
+        select: "title price category vendorId",
+        populate: {
+          path: "vendorId",
+          select: "name email phone",
+        },
+      })
       .sort({ createdAt: -1 });
 
     res.json(bookings);
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    res.status(500).json({ message: error.message });
   }
 };
 
-// GET CUSTOMER BOOKINGS WITH REVIEW STATUS
+// GET CUSTOMER BOOKINGS
 const getMyBookings = async (req, res) => {
   try {
     const bookings = await Booking.find({ customerId: req.user.id })
-      .populate("serviceId", "title price category vendorId")
+      .populate({
+        path: "serviceId",
+        select: "title price category vendorId",
+        populate: {
+          path: "vendorId",
+          select: "name email phone",
+        },
+      })
       .sort({ createdAt: -1 });
 
     const bookingsWithReview = await Promise.all(
       bookings.map(async (booking) => {
-        const review = await Review.findOne({
-          bookingId: booking._id,
-        });
+        const review = await Review.findOne({ bookingId: booking._id });
+        const bookingObj = booking.toObject();
+
+        if (bookingObj.status !== "confirmed") {
+          if (bookingObj.serviceId?.vendorId) {
+            bookingObj.serviceId.vendorId.email = undefined;
+            bookingObj.serviceId.vendorId.phone = undefined;
+          }
+        }
 
         return {
-          ...booking.toObject(),
+          ...bookingObj,
           isReviewed: !!review,
         };
       })
@@ -100,10 +120,7 @@ const getMyBookings = async (req, res) => {
 
     res.status(200).json(bookingsWithReview);
   } catch (error) {
-    console.log(error);
-    res.status(500).json({
-      message: "Failed to fetch bookings",
-    });
+    res.status(500).json({ message: "Failed to fetch bookings" });
   }
 };
 
@@ -113,59 +130,211 @@ const getVendorBookings = async (req, res) => {
     const vendorId = req.user.id;
 
     const services = await Service.find({ vendorId });
-
     const serviceIds = services.map((s) => s._id);
 
     const bookings = await Booking.find({
       serviceId: { $in: serviceIds },
     })
-      .populate("customerId", "name email")
+      .populate("customerId", "name email phone")
       .populate("serviceId", "title price category")
       .sort({ createdAt: -1 });
 
-    res.json(bookings);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
+    const protectedBookings = bookings.map((booking) => {
+      const bookingObj = booking.toObject();
+
+      if (bookingObj.status !== "confirmed") {
+        if (bookingObj.customerId) {
+          bookingObj.customerId.email = undefined;
+          bookingObj.customerId.phone = undefined;
+        }
+      }
+
+      return bookingObj;
     });
+
+    res.json(protectedBookings);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
 
-// UPDATE BOOKING STATUS + NOTIFICATION
-// UPDATE BOOKING STATUS + NOTIFICATION
+// VENDOR DECISION
 const updateBookingStatus = async (req, res) => {
   try {
+    const { status } = req.body;
+
+    if (!["vendor_approved", "vendor_rejected"].includes(status)) {
+      return res.status(400).json({
+        message: "Vendor can only approve or reject booking.",
+      });
+    }
+
     const booking = await Booking.findByIdAndUpdate(
       req.params.id,
-      { status: req.body.status },
-      { returnDocument: "after" } // Updated for Mongoose 8+
+      {
+        status,
+        vendorDecisionAt: new Date(),
+      },
+      { returnDocument: "after" }
     ).populate("serviceId");
 
     if (!booking) {
-      return res.status(404).json({
-        message: "Booking not found",
-      });
+      return res.status(404).json({ message: "Booking not found" });
     }
 
-    if (req.body.status === "Confirmed") {
-      await Notification.create({
-        userId: booking.customerId,
-        message: `Congratulations! Your booking for ${booking.serviceId.title} has been confirmed.`,
-      });
-    }
-
-    if (req.body.status === "Rejected") {
-      await Notification.create({
-        userId: booking.customerId,
-        message: `Sorry, your booking for ${booking.serviceId.title} was rejected.`,
-      });
-    }
+    await Notification.create({
+      userId: booking.customerId,
+      message:
+        status === "vendor_approved"
+          ? `Vendor approved your booking for ${booking.serviceId.title}. Waiting for Super Admin payment request.`
+          : `Vendor rejected your booking for ${booking.serviceId.title}. Waiting for Super Admin review.`,
+    });
 
     res.json(booking);
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// SUPER ADMIN SEND PAYMENT REQUEST / REJECT
+const adminUpdateBookingStatus = async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    if (!["payment_pending", "admin_rejected"].includes(status)) {
+      return res.status(400).json({
+        message: "Admin can only send payment request or reject booking.",
+      });
+    }
+
+    const bookingData = await Booking.findById(req.params.id).populate(
+      "serviceId"
+    );
+
+    if (!bookingData) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+
+    const updateData =
+      status === "payment_pending"
+        ? {
+            status: "payment_pending",
+            paymentStatus: "pending",
+            paymentAmount: bookingData.serviceId.price || 0,
+            upiId: "eventece@okaxis",
+            paymentRequestedAt: new Date(),
+            adminDecisionAt: new Date(),
+          }
+        : {
+            status: "admin_rejected",
+            paymentStatus: "failed",
+            adminDecisionAt: new Date(),
+          };
+
+    const booking = await Booking.findByIdAndUpdate(
+      req.params.id,
+      updateData,
+      { returnDocument: "after" }
+    ).populate("serviceId");
+
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+
+    await Notification.create({
+      userId: booking.customerId,
+      message:
+        status === "payment_pending"
+          ? `Super Admin approved your booking for ${booking.serviceId.title}. Please pay ₹${booking.paymentAmount} using UPI ID: ${booking.upiId}.`
+          : `Super Admin rejected your booking for ${booking.serviceId.title}.`,
     });
+
+    await Notification.create({
+      userId: booking.serviceId.vendorId,
+      message:
+        status === "payment_pending"
+          ? `Super Admin approved booking for ${booking.serviceId.title}. Waiting for customer payment.`
+          : `Super Admin rejected a booking for ${booking.serviceId.title}.`,
+    });
+
+    res.json(booking);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// CUSTOMER SUBMITS PAYMENT DETAILS
+const submitPaymentDetails = async (req, res) => {
+  try {
+    const { transactionId, paymentScreenshot } = req.body;
+
+    if (!transactionId) {
+      return res.status(400).json({
+        message: "Transaction ID is required",
+      });
+    }
+
+    const booking = await Booking.findByIdAndUpdate(
+      req.params.id,
+      {
+        transactionId,
+        paymentScreenshot: paymentScreenshot || "",
+        paymentStatus: "paid",
+        status: "payment_done",
+      },
+      { returnDocument: "after" }
+    ).populate("serviceId");
+
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+
+    await Notification.create({
+      userId: booking.serviceId.vendorId,
+      message: `Customer submitted payment details for ${booking.serviceId.title}. Waiting for Super Admin verification.`,
+    });
+
+    await Notification.create({
+      userId: booking.customerId,
+      message: `Payment details submitted for ${booking.serviceId.title}. Waiting for Super Admin verification.`,
+    });
+
+    res.json(booking);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// SUPER ADMIN VERIFY PAYMENT AND CONFIRM BOOKING
+const verifyPaymentAndConfirmBooking = async (req, res) => {
+  try {
+    const booking = await Booking.findByIdAndUpdate(
+      req.params.id,
+      {
+        status: "confirmed",
+        paymentStatus: "verified",
+        paymentVerifiedAt: new Date(),
+      },
+      { returnDocument: "after" }
+    ).populate("serviceId");
+
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+
+    await Notification.create({
+      userId: booking.customerId,
+      message: `Payment verified. Your booking for ${booking.serviceId.title} is confirmed. Contact details are now available.`,
+    });
+
+    await Notification.create({
+      userId: booking.serviceId.vendorId,
+      message: `Payment verified. Booking for ${booking.serviceId.title} is confirmed. Customer contact details are now available.`,
+    });
+
+    res.json(booking);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
 
@@ -175,4 +344,7 @@ module.exports = {
   getMyBookings,
   getVendorBookings,
   updateBookingStatus,
+  adminUpdateBookingStatus,
+  submitPaymentDetails,
+  verifyPaymentAndConfirmBooking,
 };

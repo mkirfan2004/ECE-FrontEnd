@@ -21,9 +21,6 @@ export default function Login() {
       setLoading(true);
 
       const res = await loginUser({ email, password });
-
-      console.log("Login response:", res.data);
-
       const user = res.data?.user;
 
       if (!user) {
@@ -31,14 +28,16 @@ export default function Login() {
         return;
       }
 
-      // Save auth data safely
       localStorage.setItem("token", res.data.token || "");
       localStorage.setItem("user", JSON.stringify(user));
 
       alert("Login successful ✅");
 
-      // 🔥 ROLE BASED REDIRECT (FINAL FIX)
       switch (user.role) {
+        case "admin":
+          navigate("/admin/bookings");
+          break;
+
         case "vendor":
           navigate("/vendor/dashboard");
           break;
@@ -48,15 +47,9 @@ export default function Login() {
           navigate("/customer-dashboard");
           break;
       }
-
     } catch (err) {
       console.log("Login error:", err);
-
-      alert(
-        err?.response?.data?.message ||
-        "Login failed ❌"
-      );
-
+      alert(err?.response?.data?.message || "Login failed ❌");
     } finally {
       setLoading(false);
     }
@@ -65,7 +58,6 @@ export default function Login() {
   return (
     <div style={styles.container}>
       <form style={styles.form} onSubmit={handleSubmit}>
-
         <h2 style={styles.title}>Login</h2>
 
         <input
@@ -77,34 +69,30 @@ export default function Login() {
         />
 
         <input
-  type="password"
-  placeholder="Enter Password"
-  value={password}
-  onChange={(e) => setPassword(e.target.value)}
-  style={styles.input}
-/>
+          type="password"
+          placeholder="Enter Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          style={styles.input}
+        />
 
-       <div style={{ textAlign: "right" }}>
-  <Link
-    to="/forgot-password"
-    style={{
-      color: "#0284c7",
-      textDecoration: "none",
-      fontSize: "14px",
-      fontWeight: "bold",
-    }}
-  >
-    Forgot Password?
-  </Link>
-</div>
-        <button
-          type="submit"
-          style={styles.button}
-          disabled={loading}
-        >
+        <div style={{ textAlign: "right" }}>
+          <Link
+            to="/forgot-password"
+            style={{
+              color: "#0284c7",
+              textDecoration: "none",
+              fontSize: "14px",
+              fontWeight: "bold",
+            }}
+          >
+            Forgot Password?
+          </Link>
+        </div>
+
+        <button type="submit" style={styles.button} disabled={loading}>
           {loading ? "Logging in..." : "Login"}
         </button>
-
       </form>
     </div>
   );

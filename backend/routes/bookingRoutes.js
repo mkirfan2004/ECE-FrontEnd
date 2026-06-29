@@ -5,26 +5,28 @@ const {
   getBookings,
   getMyBookings,
   getVendorBookings,
-    updateBookingStatus,
-
+  updateBookingStatus,
+  adminUpdateBookingStatus,
+  submitPaymentDetails,
+  verifyPaymentAndConfirmBooking,
 } = require("../controllers/bookingController");
 
 const { protect } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
-// Create Booking
+// CUSTOMER
 router.post("/", protect, createBooking);
-
-// Get All Bookings (Admin)
-router.get("/", protect, getBookings);
-
-// Get Logged-in User Bookings
 router.get("/my-bookings", protect, getMyBookings);
+router.put("/:id/payment-submit", protect, submitPaymentDetails);
 
-// Get Vendor Bookings
+// VENDOR
 router.get("/vendor", protect, getVendorBookings);
+router.put("/:id/vendor-status", protect, updateBookingStatus);
 
-router.put("/:id", protect, updateBookingStatus);
+// SUPER ADMIN
+router.get("/", protect, getBookings);
+router.put("/:id/admin-status", protect, adminUpdateBookingStatus);
+router.put("/:id/verify-payment", protect, verifyPaymentAndConfirmBooking);
 
 module.exports = router;
