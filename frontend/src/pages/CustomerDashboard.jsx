@@ -91,14 +91,14 @@ export default function CustomerDashboard() {
 
         <div className="mt-6 flex gap-4 flex-wrap">
           <button
-            onClick={() => navigate("/services")}
+            onClick={() => navigate("/customer/services")}
             className="bg-white text-slate-900 px-5 py-3 rounded-xl font-semibold hover:bg-sky-50 transition"
           >
             Browse Services
           </button>
 
           <button
-            onClick={() => navigate("/my-bookings")}
+            onClick={() => navigate("/customer/my-bookings")}
             className="bg-sky-500 text-white px-5 py-3 rounded-xl font-semibold hover:bg-sky-400 transition"
           >
             View My Bookings

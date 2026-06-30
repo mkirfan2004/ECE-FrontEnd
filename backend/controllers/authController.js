@@ -2,6 +2,7 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
+
 const otpStore = {};
 
 // SEND REGISTER OTP
@@ -159,7 +160,11 @@ const login = async (req, res) => {
         message: "Invalid email or password",
       });
     }
-
+if (user.role === "vendor" && user.status !== "approved") {
+  return res.status(403).json({
+    message: "Your vendor account is waiting for admin approval",
+  });
+}
     const token = jwt.sign(
       {
         id: user._id,

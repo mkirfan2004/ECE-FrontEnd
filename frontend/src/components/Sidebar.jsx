@@ -66,17 +66,17 @@ export default function Sidebar({ isOpen, setIsOpen }) {
           {isOpen && <span className="ml-3">Dashboard</span>}
         </NavLink>
 
-        <NavLink to="/services" className={linkClass}>
+        <NavLink to="/customer/services" className={linkClass}>
           <FaTools className="text-lg min-w-6" />
           {isOpen && <span className="ml-3">Services</span>}
         </NavLink>
 
-        <NavLink to="/my-bookings" className={linkClass}>
+        <NavLink to="/customer/my-bookings" className={linkClass}>
           <FaClipboardList className="text-lg min-w-6" />
           {isOpen && <span className="ml-3">My-Bookings</span>}
         </NavLink>
 
-        <NavLink to="/" className={linkClass}>
+        <NavLink to="/" end className={linkClass}>
           <FaHome className="text-lg min-w-6" />
           {isOpen && <span className="ml-3">Home</span>}
         </NavLink>

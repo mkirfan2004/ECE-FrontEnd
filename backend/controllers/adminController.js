@@ -3,6 +3,7 @@ const Booking = require("../models/Booking");
 const Service = require("../models/Service");
 const Review = require("../models/Review");
 
+
 // ADMIN DASHBOARD STATS
 const getAdminDashboardStats = async (req, res) => {
   try {
@@ -88,6 +89,137 @@ const getAdminDashboardStats = async (req, res) => {
   }
 };
 
+const getVendors = async (req, res) => {
+  try {
+    const vendors = await User.find({ role: "vendor" }).select("-password");
+    res.json(vendors);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch vendors" });
+  }
+};
+
+const getCustomers = async (req, res) => {
+  try {
+    const customers = await User.find({ role: "customer" }).select("-password");
+    res.json(customers);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch customers" });
+  }
+};
+
+const deleteUser = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (user.role === "admin") {
+      return res.status(403).json({ message: "Cannot delete admin user" });
+    }
+
+    await User.findByIdAndDelete(req.params.id);
+
+    res.json({ message: "User deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to delete user" });
+  }
+};
+
+const updateVendorStatus = async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    if (!["approved", "rejected", "pending"].includes(status)) {
+      return res.status(400).json({ message: "Invalid status" });
+    }
+
+    const vendor = await User.findById(req.params.id);
+
+    if (!vendor) {
+      return res.status(404).json({ message: "Vendor not found" });
+    }
+
+    if (vendor.role !== "vendor") {
+      return res.status(400).json({ message: "User is not a vendor" });
+    }
+
+    vendor.status = status;
+    await vendor.save();
+
+    res.json({
+      message: `Vendor ${status} successfully`,
+      vendor,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to update vendor status" });
+  }
+};
+
+const getAllServicesForAdmin = async (req, res) => {
+  try {
+    const services = await Service.find()
+      .populate("vendorId", "name email status")
+      .sort({ createdAt: -1 });
+
+    res.json(services);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch services" });
+  }
+};
+
+const updateServiceByAdmin = async (req, res) => {
+  try {
+    const { title, description, category, price, image } = req.body;
+
+    const service = await Service.findById(req.params.id);
+
+    if (!service) {
+      return res.status(404).json({ message: "Service not found" });
+    }
+
+    service.title = title || service.title;
+    service.description = description || service.description;
+    service.category = category || service.category;
+    service.price = price || service.price;
+    service.image = image || service.image;
+
+    await service.save();
+
+    res.json({
+      message: "Service updated successfully",
+      service,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to update service" });
+  }
+};
+
+const deleteServiceByAdmin = async (req, res) => {
+  try {
+    const service = await Service.findById(req.params.id);
+
+    if (!service) {
+      return res.status(404).json({ message: "Service not found" });
+    }
+
+    await Service.findByIdAndDelete(req.params.id);
+
+    res.json({ message: "Service deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to delete service" });
+  }
+};
+
+
 module.exports = {
   getAdminDashboardStats,
+   getVendors,
+  getCustomers,
+  deleteUser,
+    updateVendorStatus,
+      getAllServicesForAdmin,
+  updateServiceByAdmin,
+  deleteServiceByAdmin,
 };

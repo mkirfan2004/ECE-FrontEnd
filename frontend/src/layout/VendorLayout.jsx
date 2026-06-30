@@ -8,7 +8,6 @@ import {
   FaCalendarAlt,
   FaStar,
   FaUserTie,
-  FaCog,
   FaSignOutAlt,
   FaBars,FaHome,
 } from "react-icons/fa";
@@ -98,7 +97,7 @@ export default function VendorLayout() {
             {isOpen && <span className="ml-3">Profile</span>}
           </NavLink>
 
-          <NavLink to="/" className={linkClass}>
+        <NavLink to="/" end className={linkClass}>
   <FaHome className="text-lg min-w-6" />
   {isOpen && <span className="ml-3">Home</span>}
 </NavLink>

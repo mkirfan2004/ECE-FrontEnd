@@ -5,6 +5,9 @@ import { getServices } from "../services/serviceService";
 export default function Services() {
   const [services, setServices] = useState([]);
 
+  const token = localStorage.getItem("token");
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+
   useEffect(() => {
     const fetchServices = async () => {
       try {
@@ -17,6 +20,14 @@ export default function Services() {
 
     fetchServices();
   }, []);
+
+  const getBookingPath = (serviceId) => {
+    if (!token) return "/login";
+if (user.role === "customer") return `/customer/booking/${serviceId}`;
+    if (user.role === "vendor") return "/vendor/dashboard";
+    if (user.role === "admin") return "/admin/dashboard";
+    return "/login";
+  };
 
   return (
     <div className="max-w-7xl mx-auto">
@@ -45,7 +56,6 @@ export default function Services() {
 
               <div className="p-5">
                 <h2 className="text-xl font-bold">{service.title}</h2>
-
                 <p className="text-gray-600 mt-2">{service.description}</p>
 
                 <p className="mt-3">
@@ -56,12 +66,18 @@ export default function Services() {
                   ₹{service.price}
                 </p>
 
-                <Link
-                  to={`/booking/${service._id}`}
-                  className="inline-block mt-4 bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 rounded-lg"
-                >
-                  Book Now
-                </Link>
+                {user.role === "vendor" || user.role === "admin" ? (
+                  <p className="mt-4 text-sm text-slate-500">
+                    Booking is available only for customers.
+                  </p>
+                ) : (
+                  <Link
+                    to={getBookingPath(service._id)}
+                    className="inline-block mt-4 bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 rounded-lg"
+                  >
+                    Book Now
+                  </Link>
+                )}
               </div>
             </div>
           ))}

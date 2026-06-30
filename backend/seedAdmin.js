@@ -10,7 +10,7 @@ const createAdmin = async () => {
     await mongoose.connect(process.env.MONGO_URI);
 
     const adminExists = await User.findOne({
-      email: "admin@eventece.com",
+      email: "mkirfan@admin.com",
     });
 
     if (adminExists) {
@@ -18,15 +18,15 @@ const createAdmin = async () => {
       process.exit();
     }
 
-    const hashedPassword = await bcrypt.hash("admin123", 10);
+    const hashedPassword = await bcrypt.hash("123456", 10);
 
-await User.create({
-  name: "Super Admin",
-  email: "admin@eventece.com",
-  phone: "9999999999",
-  password: hashedPassword,
-  role: "admin",
-});
+    await User.create({
+      name: "Super Admin",
+      email: "mkirfan@admin.com",
+      phone: "9999999999",
+      password: hashedPassword,
+      role: "admin",
+    });
 
     console.log("Super Admin created successfully");
     process.exit();

@@ -8,7 +8,6 @@ import {
   FaCheckCircle,
   FaSignInAlt,
   FaUserPlus,
-  FaTachometerAlt,
   FaSignOutAlt,
 } from "react-icons/fa";
 
@@ -16,12 +15,7 @@ export default function Home() {
   const token = localStorage.getItem("token");
   const user = JSON.parse(localStorage.getItem("user") || "{}");
 
-  const dashboardPath =
-    user.role === "vendor"
-      ? "/vendor/dashboard"
-      : user.role === "customer"
-      ? "/customer-dashboard"
-      : "/";
+ 
 
   const services = [
     {
@@ -134,13 +128,12 @@ export default function Home() {
             </p>
 
             <div className="flex gap-4 flex-wrap">
-              <Link
-                to="/services"
-                className="bg-sky-500 hover:bg-sky-600 px-8 py-4 rounded-xl text-lg font-semibold transition"
-              >
-                Explore Services
-              </Link>
-
+             <Link
+  to="/customer/services"
+  className="px-6 py-3 bg-sky-500 text-white rounded-xl hover:bg-sky-600 transition"
+>
+  Explore Services
+</Link>
               <Link
                 to="/register"
                 className="bg-white text-slate-900 hover:bg-gray-200 px-8 py-4 rounded-xl text-lg font-semibold transition"

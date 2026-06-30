@@ -23,6 +23,7 @@ export default function CustomerLayout() {
 
   return (
     <div className="min-h-screen bg-gray-100">
+      {/* Sidebar */}
       <aside
         className={`fixed top-0 left-0 h-screen ${
           isOpen ? "w-64" : "w-20"
@@ -71,29 +72,25 @@ export default function CustomerLayout() {
             {isOpen && <span className="ml-3">Dashboard</span>}
           </NavLink>
 
-          <NavLink to="/services" className={linkClass}>
+          <NavLink to="/customer/services" className={linkClass}>
             <FaTools className="text-lg min-w-6" />
             {isOpen && <span className="ml-3">Services</span>}
           </NavLink>
 
           <NavLink to="/my-bookings" className={linkClass}>
             <FaClipboardList className="text-lg min-w-6" />
-            {isOpen && <span className="ml-3">My-Bookings</span>}
+            {isOpen && <span className="ml-3">My Bookings</span>}
           </NavLink>
 
-       
-
           <NavLink to="/customer/profile" className={linkClass}>
-  <FaUserCircle className="text-lg min-w-6" />
-  {isOpen && <span className="ml-3">Profile</span>}
-</NavLink>
+            <FaUserCircle className="text-lg min-w-6" />
+            {isOpen && <span className="ml-3">Profile</span>}
+          </NavLink>
 
-   <NavLink to="/" className={linkClass}>
+          <NavLink to="/" end className={linkClass}>
             <FaHome className="text-lg min-w-6" />
             {isOpen && <span className="ml-3">Home</span>}
           </NavLink>
-
-
         </nav>
 
         <div className="absolute bottom-6 left-0 w-full px-4">
@@ -107,23 +104,24 @@ export default function CustomerLayout() {
         </div>
       </aside>
 
-     <div
-  className={`transition-all duration-300 ${
-    isOpen ? "ml-64" : "ml-20"
-  }`}
->
-  <div
-    className={`fixed top-0 right-0 z-40 transition-all duration-300 ${
-      isOpen ? "left-64" : "left-20"
-    }`}
-  >
-    <Topbar />
-  </div>
+      {/* Main Content */}
+      <div
+        className={`transition-all duration-300 ${
+          isOpen ? "ml-64" : "ml-20"
+        }`}
+      >
+        <div
+          className={`fixed top-0 right-0 z-40 transition-all duration-300 ${
+            isOpen ? "left-64" : "left-20"
+          }`}
+        >
+          <Topbar />
+        </div>
 
-  <main className="pt-24 p-6">
-    <Outlet />
-  </main>
-</div>
+        <main className="pt-24 p-6">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

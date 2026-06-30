@@ -22,7 +22,9 @@ import EditService from "./pages/EditService";
 import AdminBookings from "./pages/AdminBookings";
 import AdminLayout from "./layout/AdminLayout";
 import AdminDashboard from "./pages/AdminDashboard";
-
+import AdminVendors from "./pages/AdminVendors";
+import AdminCustomers from "./pages/AdminCustomers";
+import AdminServices from "./pages/AdminServices";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import VendorLayout from "./layout/VendorLayout";
@@ -37,6 +39,8 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/services" element={<Services />} />
+        
 
         {/* CUSTOMER */}
         <Route
@@ -47,9 +51,9 @@ function App() {
           }
         >
           <Route path="/customer-dashboard" element={<CustomerDashboard />} />
-          <Route path="/services" element={<Services />} />
+          <Route path="/customer/services" element={<Services />} />
           <Route path="/my-bookings" element={<MyBookings />} />
-          <Route path="/booking/:id" element={<Booking />} />
+          <Route path="/customer/booking/:id" element={<Booking />} />
           <Route path="/customer/profile" element={<CustomerProfile />} />
         </Route>
 
@@ -72,17 +76,20 @@ function App() {
         </Route>
 
         {/* SUPER ADMIN */}
-<Route
-  path="/admin"
-  element={
-    <ProtectedRoute role="admin">
-      <AdminLayout />
-    </ProtectedRoute>
-  }
->
-  <Route path="dashboard" element={<AdminDashboard />} />
-  <Route path="bookings" element={<AdminBookings />} />
-</Route>
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute role="admin">
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="bookings" element={<AdminBookings />} />
+          <Route path="vendors" element={<AdminVendors />} />
+          <Route path="customers" element={<AdminCustomers />} />
+          <Route path="services" element={<AdminServices />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

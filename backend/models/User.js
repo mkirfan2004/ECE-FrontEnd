@@ -33,6 +33,14 @@ const userSchema = new mongoose.Schema(
       default: "customer",
     },
 
+    status: {
+      type: String,
+      enum: ["pending", "approved", "rejected"],
+      default: function () {
+        return this.role === "vendor" ? "pending" : "approved";
+      },
+    },
+
     isPhoneVerified: {
       type: Boolean,
       default: false,
@@ -42,8 +50,5 @@ const userSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
-
-
-
 
 module.exports = mongoose.model("User", userSchema);
