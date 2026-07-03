@@ -45,6 +45,29 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+
+    notificationSettings: {
+      bookingUpdates: {
+        type: Boolean,
+        default: true,
+      },
+      vendorApproval: {
+        type: Boolean,
+        default: true,
+      },
+      paymentUpdates: {
+        type: Boolean,
+        default: true,
+      },
+      bookingConfirmation: {
+        type: Boolean,
+        default: true,
+      },
+      reviewReminder: {
+        type: Boolean,
+        default: true,
+      },
+    },
   },
   {
     timestamps: true,

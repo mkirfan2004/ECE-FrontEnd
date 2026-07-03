@@ -2,6 +2,24 @@ const Booking = require("../models/Booking");
 const Service = require("../models/Service");
 const Notification = require("../models/Notification");
 const Review = require("../models/Review");
+const User = require("../models/User");
+
+// ADMIN NOTIFICATION
+const notifyAdmin = async (message) => {
+  try {
+    const admins = await User.find({ role: "admin" });
+
+
+    for (const admin of admins) {
+      await Notification.create({
+        userId: admin._id,
+        message,
+      });
+    }
+  } catch (error) {
+    console.log("ADMIN NOTIFICATION ERROR:", error.message);
+  }
+};
 
 // CREATE BOOKING
 const createBooking = async (req, res) => {
@@ -55,10 +73,14 @@ const createBooking = async (req, res) => {
 
     await Notification.create({
       userId: service.vendorId,
-      message: "New booking request received. Please review it.",
+      message: `New booking request received for ${service.title}.`,
     });
 
-    res.status(201).json(booking);
+    await notifyAdmin(
+      `New booking request received for ${service.title}. Customer is waiting for vendor approval.`
+    );
+
+    return res.status(201).json(booking);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -176,19 +198,27 @@ const updateBookingStatus = async (req, res) => {
         vendorDecisionAt: new Date(),
       },
       { returnDocument: "after" }
-    ).populate("serviceId");
+    )
+      .populate("serviceId")
+      .populate("customerId", "name");
 
     if (!booking) {
       return res.status(404).json({ message: "Booking not found" });
     }
 
     await Notification.create({
-      userId: booking.customerId,
+      userId: booking.customerId._id,
       message:
         status === "vendor_approved"
           ? `Vendor approved your booking for ${booking.serviceId.title}. Waiting for Super Admin payment request.`
           : `Vendor rejected your booking for ${booking.serviceId.title}. Waiting for Super Admin review.`,
     });
+
+    await notifyAdmin(
+      status === "vendor_approved"
+        ? `Vendor approved booking for ${booking.serviceId.title}. Please send payment request.`
+        : `Vendor rejected booking for ${booking.serviceId.title}.`
+    );
 
     res.json(booking);
   } catch (error) {
@@ -283,7 +313,9 @@ const submitPaymentDetails = async (req, res) => {
         status: "payment_done",
       },
       { returnDocument: "after" }
-    ).populate("serviceId");
+    )
+      .populate("serviceId")
+      .populate("customerId", "name");
 
     if (!booking) {
       return res.status(404).json({ message: "Booking not found" });
@@ -295,9 +327,15 @@ const submitPaymentDetails = async (req, res) => {
     });
 
     await Notification.create({
-      userId: booking.customerId,
+      userId: booking.customerId._id,
       message: `Payment details submitted for ${booking.serviceId.title}. Waiting for Super Admin verification.`,
     });
+
+    await notifyAdmin(
+      `Payment details submitted by ${
+        booking.customerId?.name || "Customer"
+      } for ${booking.serviceId.title}. Please verify payment.`
+    );
 
     res.json(booking);
   } catch (error) {

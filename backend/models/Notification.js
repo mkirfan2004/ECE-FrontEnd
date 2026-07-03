@@ -17,6 +17,11 @@ const notificationSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+
+    isCleared: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );

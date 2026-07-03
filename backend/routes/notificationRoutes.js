@@ -1,37 +1,29 @@
 const express = require("express");
 const router = express.Router();
+
 const { protect } = require("../middleware/authMiddleware");
-const Notification = require("../models/Notification");
 
-// GET USER NOTIFICATIONS
-router.get("/", protect, async (req, res) => {
-  const notifications = await Notification.find({
-    userId: req.user.id,
-  }).sort({ createdAt: -1 });
+const {
+  getNotifications,
+  getAllNotifications,
+  markAllAsRead,
+  clearAllNotifications,
+  deleteNotification,
+} = require("../controllers/notificationController");
 
-  res.json(notifications);
-});
+// Bell notifications only
+router.get("/", protect, getNotifications);
 
-// MARK AS READ
-router.put("/:id", protect, async (req, res) => {
-  const notif = await Notification.findByIdAndUpdate(
-    req.params.id,
-    { isRead: true },
-    { returnDocument: "after" }
-  );
+// Manage page - all messages
+router.get("/all", protect, getAllNotifications);
 
-  res.json(notif);
-});
-router.put("/mark-all-read", protect, async (req, res) => {
-  try {
-    await Notification.updateMany(
-      { userId: req.user.id },
-      { $set: { isRead: true } }
-    );
+// Mark all as read
+router.put("/mark-all-read", protect, markAllAsRead);
 
-    res.json({ message: "All notifications marked as read" });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-});
+// Clear bell only, not delete
+router.put("/clear-all", protect, clearAllNotifications);
+
+// Permanent delete one notification
+router.delete("/:id", protect, deleteNotification);
+
 module.exports = router;

@@ -9,7 +9,7 @@ import {
   FaStar,
   FaUserTie,
   FaSignOutAlt,
-  FaBars,FaHome,
+  FaBars,FaHome,FaBell ,
 } from "react-icons/fa";
 
 export default function VendorLayout() {
@@ -87,6 +87,11 @@ export default function VendorLayout() {
             {isOpen && <span className="ml-3">My-Bookings</span>}
           </NavLink>
 
+<NavLink to="/vendor/notifications" className={linkClass}>
+  <FaBell />
+  {isOpen && <span>Notifications</span>}
+</NavLink>
+             
           <NavLink to="/vendor/reviews" className={linkClass}>
             <FaStar className="text-lg min-w-6" />
             {isOpen && <span className="ml-3">Reviews</span>}

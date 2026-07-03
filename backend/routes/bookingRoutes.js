@@ -1,4 +1,7 @@
 const express = require("express");
+const router = express.Router();
+
+const { protect } = require("../middleware/authMiddleware");
 
 const {
   createBooking,
@@ -10,10 +13,6 @@ const {
   submitPaymentDetails,
   verifyPaymentAndConfirmBooking,
 } = require("../controllers/bookingController");
-
-const { protect } = require("../middleware/authMiddleware");
-
-const router = express.Router();
 
 // CUSTOMER
 router.post("/", protect, createBooking);

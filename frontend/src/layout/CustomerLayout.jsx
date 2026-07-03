@@ -9,6 +9,7 @@ import {
   FaSignOutAlt,
   FaBars,
   FaUserCircle,
+  FaBell ,FaCog,
 } from "react-icons/fa";
 
 export default function CustomerLayout() {
@@ -81,6 +82,11 @@ export default function CustomerLayout() {
             <FaClipboardList className="text-lg min-w-6" />
             {isOpen && <span className="ml-3">My Bookings</span>}
           </NavLink>
+        <NavLink to="/customer/notifications" className={linkClass}>
+  <FaBell />
+  {isOpen && <span>Notifications</span>}
+</NavLink>
+          
 
           <NavLink to="/customer/profile" className={linkClass}>
             <FaUserCircle className="text-lg min-w-6" />
@@ -91,6 +97,12 @@ export default function CustomerLayout() {
             <FaHome className="text-lg min-w-6" />
             {isOpen && <span className="ml-3">Home</span>}
           </NavLink>
+
+      <NavLink to="/customer/settings" className={linkClass}>
+  <FaCog className="text-lg min-w-6" />
+  {isOpen && <span className="ml-3">Settings</span>}
+</NavLink>
+
         </nav>
 
         <div className="absolute bottom-6 left-0 w-full px-4">

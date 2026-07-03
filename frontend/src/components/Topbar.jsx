@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { FaBell, FaUserCircle, FaChevronDown } from "react-icons/fa";
+import {
+  FaBell,
+  FaUserCircle,
+  FaChevronDown,
+  FaTrash,
+  FaEye,
+} from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 
 export default function Topbar() {
+  const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem("user") || "{}");
 
   const [notifications, setNotifications] = useState([]);
@@ -25,10 +33,7 @@ export default function Topbar() {
         setNotificationOpen(false);
       }
 
-      if (
-        profileRef.current &&
-        !profileRef.current.contains(event.target)
-      ) {
+      if (profileRef.current && !profileRef.current.contains(event.target)) {
         setProfileOpen(false);
       }
     };
@@ -37,41 +42,22 @@ export default function Topbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const fetchNotifications = async () => {
-    try {
-      const token = localStorage.getItem("token");
-
-      const res = await api.get("/notifications", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      setNotifications(res.data || []);
-    } catch (err) {
-      console.log(err);
-    }
+  const getDashboardTitle = () => {
+    if (user?.role === "admin") return "Super Admin Dashboard";
+    if (user?.role === "vendor") return "Vendor Dashboard";
+    return "Customer Dashboard";
   };
 
-  const markAsRead = async (id) => {
+  const getNotificationPage = () => {
+    if (user?.role === "admin") return "/admin/notifications";
+    if (user?.role === "vendor") return "/vendor/notifications";
+    return "/customer/notifications";
+  };
+
+  const fetchNotifications = async () => {
     try {
-      const token = localStorage.getItem("token");
-
-      await api.put(
-        `/notifications/${id}`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      setNotifications((prev) =>
-        prev.map((n) => (n._id === id ? { ...n, isRead: true } : n))
-      );
-
-      setNotificationOpen(false);
+      const res = await api.get("/notifications");
+      setNotifications(res.data || []);
     } catch (err) {
       console.log(err);
     }
@@ -79,22 +65,26 @@ export default function Topbar() {
 
   const markAllAsRead = async () => {
     try {
-      const token = localStorage.getItem("token");
-
-      await api.put(
-        "/notifications/mark-all-read",
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
+      await api.put("/notifications/mark-all-read");
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     } catch (err) {
       console.log(err);
     }
+  };
+
+  const clearAllNotifications = async () => {
+    try {
+      await api.put("/notifications/clear-all");
+      setNotifications([]);
+      setNotificationOpen(false);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  const viewAllNotifications = () => {
+    setNotificationOpen(false);
+    navigate(getNotificationPage());
   };
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
@@ -103,15 +93,14 @@ export default function Topbar() {
     <header className="h-16 bg-white/90 backdrop-blur shadow-sm border-b border-gray-200 px-6 flex items-center justify-between">
       <div>
         <h2 className="text-xl font-bold text-slate-800">
-          {user?.role === "vendor" ? "Vendor Dashboard" : "Customer Dashboard"}
+          {getDashboardTitle()}
         </h2>
         <p className="text-sm text-gray-500">
-    Welcome back, {user?.name || "User"}
+          Welcome back, {user?.name || "User"}
         </p>
       </div>
 
       <div className="flex items-center gap-5">
-        {/* Notification */}
         <div className="relative" ref={notificationRef}>
           <button
             onClick={() => setNotificationOpen(!notificationOpen)}
@@ -150,8 +139,7 @@ export default function Topbar() {
                   {notifications.map((n) => (
                     <div
                       key={n._id}
-                      onClick={() => markAsRead(n._id)}
-                      className={`p-3 rounded-lg text-sm border cursor-pointer transition ${
+                      className={`p-3 rounded-lg text-sm border transition ${
                         n.isRead
                           ? "bg-gray-50 text-gray-500 border-gray-100"
                           : "bg-sky-50 text-slate-800 border-sky-100 font-semibold"
@@ -162,11 +150,28 @@ export default function Topbar() {
                   ))}
                 </div>
               )}
+
+              <div className="border-t border-gray-100 mt-3 pt-3 space-y-2">
+                {notifications.length > 0 && (
+                  <button
+                    onClick={clearAllNotifications}
+                    className="w-full flex items-center justify-center gap-2 text-sm py-2 rounded-lg text-red-600 hover:bg-red-50"
+                  >
+                    <FaTrash /> Clear notifications
+                  </button>
+                )}
+
+                <button
+                  onClick={viewAllNotifications}
+                  className="w-full flex items-center justify-center gap-2 text-sm py-2 rounded-lg text-sky-600 hover:bg-sky-50"
+                >
+                  <FaEye /> View all notifications
+                </button>
+              </div>
             </div>
           )}
         </div>
 
-        {/* Profile */}
         <div className="relative" ref={profileRef}>
           <button
             onClick={() => setProfileOpen(!profileOpen)}
@@ -176,7 +181,7 @@ export default function Topbar() {
 
             <div className="text-left hidden sm:block">
               <p className="text-sm font-semibold text-slate-800">
-                {user?.name || "Customer"}
+                {user?.name || "User"}
               </p>
               <p className="text-xs text-gray-500 capitalize">
                 {user?.role || "customer"}
@@ -190,7 +195,7 @@ export default function Topbar() {
             <div className="absolute right-0 mt-3 w-56 bg-white rounded-xl shadow-xl border border-gray-100 p-3 z-50">
               <div className="px-3 py-2 border-b border-gray-100">
                 <p className="font-semibold text-slate-800">
-                  {user?.name || "Customer"}
+                  {user?.name || "User"}
                 </p>
                 <p className="text-sm text-gray-500 truncate">
                   {user?.email}

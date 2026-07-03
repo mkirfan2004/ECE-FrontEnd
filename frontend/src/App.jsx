@@ -10,6 +10,7 @@ import CustomerDashboard from "./pages/CustomerDashboard";
 import Booking from "./pages/Booking";
 import MyBookings from "./pages/MyBookings";
 import CustomerProfile from "./pages/CustomerProfile";
+import CustomerSettings from "./pages/CustomerSettings";
 
 import VendorDashboard from "./pages/VendorDashboard";
 import VendorBookings from "./pages/VendorBookings";
@@ -25,10 +26,16 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminVendors from "./pages/AdminVendors";
 import AdminCustomers from "./pages/AdminCustomers";
 import AdminServices from "./pages/AdminServices";
+import AdminPayments from "./pages/AdminPayments";
+import AdminReviews from "./pages/AdminReviews";
+import AdminReports from "./pages/AdminReports";
+import AdminSettings from "./pages/AdminSettings";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import VendorLayout from "./layout/VendorLayout";
 import CustomerLayout from "./layout/CustomerLayout";
+
+import Notifications from "./pages/Notifications";
 
 function App() {
   return (
@@ -40,7 +47,6 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/services" element={<Services />} />
-        
 
         {/* CUSTOMER */}
         <Route
@@ -55,6 +61,8 @@ function App() {
           <Route path="/my-bookings" element={<MyBookings />} />
           <Route path="/customer/booking/:id" element={<Booking />} />
           <Route path="/customer/profile" element={<CustomerProfile />} />
+          <Route path="/customer/notifications" element={<Notifications />} />
+          <Route path="/customer/settings" element={<CustomerSettings />} />
         </Route>
 
         {/* VENDOR */}
@@ -73,6 +81,7 @@ function App() {
           <Route path="edit-service/:id" element={<EditService />} />
           <Route path="reviews" element={<VendorReviews />} />
           <Route path="profile" element={<VendorProfile />} />
+          <Route path="notifications" element={<Notifications />} />
         </Route>
 
         {/* SUPER ADMIN */}
@@ -89,6 +98,11 @@ function App() {
           <Route path="vendors" element={<AdminVendors />} />
           <Route path="customers" element={<AdminCustomers />} />
           <Route path="services" element={<AdminServices />} />
+          <Route path="payments" element={<AdminPayments />} />
+          <Route path="reviews" element={<AdminReviews />} />
+          <Route path="reports" element={<AdminReports />} />
+          <Route path="notifications" element={<Notifications />} />
+          <Route path="settings" element={<AdminSettings />} />
         </Route>
       </Routes>
     </BrowserRouter>

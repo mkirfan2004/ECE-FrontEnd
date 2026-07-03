@@ -18,11 +18,11 @@ export default function Sidebar({ isOpen, setIsOpen }) {
   };
 
   return (
-    <aside
-      className={`fixed top-0 left-0 h-screen ${
-        isOpen ? "w-64" : "w-20"
-      } bg-slate-900 text-white shadow-xl z-50 transition-all duration-300 overflow-hidden`}
-    >
+   <aside
+  className={`fixed top-0 left-0 h-screen ${
+    isOpen ? "w-64" : "w-20"
+  } bg-slate-900 text-white shadow-xl z-50 transition-all duration-300 overflow-hidden flex flex-col`}
+>
       <div className="px-4 py-6 border-b border-slate-700">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -60,7 +60,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
         </div>
       )}
 
-      <nav className="px-4 py-6 space-y-2">
+    <nav className="flex-1 px-4 py-6 space-y-2">
         <NavLink to="/customer-dashboard" className={linkClass}>
           <FaChartPie className="text-lg min-w-6" />
           {isOpen && <span className="ml-3">Dashboard</span>}
@@ -82,7 +82,12 @@ export default function Sidebar({ isOpen, setIsOpen }) {
         </NavLink>
       </nav>
 
-      <div className="absolute bottom-6 left-0 w-full px-4">
+      <NavLink to="/customer/notifications" className={linkClass}>
+  <FaBell />
+  {isOpen && <span>Notifications</span>}
+</NavLink>
+
+      <div className="mt-auto px-4 py-6 border-t border-slate-700">
         <button
           onClick={handleLogout}
           className="w-full flex items-center px-3 py-3 rounded-xl text-red-300 hover:bg-red-500 hover:text-white transition-all"

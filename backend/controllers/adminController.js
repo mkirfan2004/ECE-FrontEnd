@@ -2,7 +2,7 @@ const User = require("../models/User");
 const Booking = require("../models/Booking");
 const Service = require("../models/Service");
 const Review = require("../models/Review");
-
+const bcrypt = require("bcryptjs");
 
 // ADMIN DASHBOARD STATS
 const getAdminDashboardStats = async (req, res) => {
@@ -12,47 +12,37 @@ const getAdminDashboardStats = async (req, res) => {
     const totalServices = await Service.countDocuments();
     const totalBookings = await Booking.countDocuments();
 
-    const pendingBookings = await Booking.countDocuments({
-      status: "pending",
-    });
-
+    const pendingBookings = await Booking.countDocuments({ status: "pending" });
     const vendorApprovedBookings = await Booking.countDocuments({
       status: "vendor_approved",
     });
-
     const paymentPendingBookings = await Booking.countDocuments({
       status: "payment_pending",
     });
-
     const paymentDoneBookings = await Booking.countDocuments({
       status: "payment_done",
     });
-
-    const confirmedBookings = await Booking.countDocuments({
+    const confirmedBookingsCount = await Booking.countDocuments({
       status: "confirmed",
     });
-
     const completedBookings = await Booking.countDocuments({
       status: "completed",
     });
 
     const totalReviews = await Review.countDocuments();
 
-    const revenueData = await Booking.aggregate([
-      {
-        $match: {
-          paymentStatus: "verified",
-        },
-      },
-      {
-        $group: {
-          _id: null,
-          totalRevenue: { $sum: "$paymentAmount" },
-        },
-      },
-    ]);
+const revenueBookings = await Booking.find({
+  status: "confirmed",
+  paymentStatus: "verified",
+}).populate("serviceId", "price");
 
-    const totalRevenue = revenueData[0]?.totalRevenue || 0;
+
+
+
+
+const totalRevenue = revenueBookings.reduce((sum, booking) => {
+  return sum + (Number(booking.serviceId?.price) || 0);
+}, 0);
 
     const recentBookings = await Booking.find()
       .populate("customerId", "name email")
@@ -76,19 +66,18 @@ const getAdminDashboardStats = async (req, res) => {
       vendorApprovedBookings,
       paymentPendingBookings,
       paymentDoneBookings,
-      confirmedBookings,
+      confirmedBookings: confirmedBookingsCount,
       completedBookings,
       totalReviews,
       totalRevenue,
       recentBookings,
     });
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    res.status(500).json({ message: error.message });
   }
 };
 
+// GET VENDORS
 const getVendors = async (req, res) => {
   try {
     const vendors = await User.find({ role: "vendor" }).select("-password");
@@ -98,6 +87,7 @@ const getVendors = async (req, res) => {
   }
 };
 
+// GET CUSTOMERS
 const getCustomers = async (req, res) => {
   try {
     const customers = await User.find({ role: "customer" }).select("-password");
@@ -107,26 +97,25 @@ const getCustomers = async (req, res) => {
   }
 };
 
+// DELETE USER
 const deleteUser = async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
 
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
+    if (!user) return res.status(404).json({ message: "User not found" });
 
     if (user.role === "admin") {
       return res.status(403).json({ message: "Cannot delete admin user" });
     }
 
     await User.findByIdAndDelete(req.params.id);
-
     res.json({ message: "User deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: "Failed to delete user" });
   }
 };
 
+// UPDATE VENDOR STATUS
 const updateVendorStatus = async (req, res) => {
   try {
     const { status } = req.body;
@@ -137,9 +126,7 @@ const updateVendorStatus = async (req, res) => {
 
     const vendor = await User.findById(req.params.id);
 
-    if (!vendor) {
-      return res.status(404).json({ message: "Vendor not found" });
-    }
+    if (!vendor) return res.status(404).json({ message: "Vendor not found" });
 
     if (vendor.role !== "vendor") {
       return res.status(400).json({ message: "User is not a vendor" });
@@ -157,6 +144,7 @@ const updateVendorStatus = async (req, res) => {
   }
 };
 
+// GET ALL SERVICES
 const getAllServicesForAdmin = async (req, res) => {
   try {
     const services = await Service.find()
@@ -169,15 +157,14 @@ const getAllServicesForAdmin = async (req, res) => {
   }
 };
 
+// UPDATE SERVICE
 const updateServiceByAdmin = async (req, res) => {
   try {
     const { title, description, category, price, image } = req.body;
 
     const service = await Service.findById(req.params.id);
 
-    if (!service) {
-      return res.status(404).json({ message: "Service not found" });
-    }
+    if (!service) return res.status(404).json({ message: "Service not found" });
 
     service.title = title || service.title;
     service.description = description || service.description;
@@ -196,30 +183,236 @@ const updateServiceByAdmin = async (req, res) => {
   }
 };
 
+// DELETE SERVICE
 const deleteServiceByAdmin = async (req, res) => {
   try {
     const service = await Service.findById(req.params.id);
 
-    if (!service) {
-      return res.status(404).json({ message: "Service not found" });
-    }
+    if (!service) return res.status(404).json({ message: "Service not found" });
 
     await Service.findByIdAndDelete(req.params.id);
-
     res.json({ message: "Service deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: "Failed to delete service" });
   }
 };
 
+// ADMIN PAYMENTS
+const getAdminPayments = async (req, res) => {
+  try {
+    const bookings = await Booking.find()
+      .populate("customerId", "name email")
+      .populate({
+        path: "serviceId",
+        select: "title price vendorId",
+        populate: {
+          path: "vendorId",
+          select: "name email",
+        },
+      })
+      .sort({ createdAt: -1 });
+
+    const payments = bookings.map((booking) => {
+      const status = booking.status?.toLowerCase();
+
+      let paymentStatus = "Pending";
+
+      if (
+        status === "confirmed" ||
+        status === "completed" ||
+        status === "payment_done"
+      ) {
+        paymentStatus = "Paid";
+      }
+
+      if (status === "rejected" || status === "cancelled") {
+        paymentStatus = "Cancelled";
+      }
+
+      return {
+        _id: booking._id,
+        bookingStatus: booking.status,
+        customerName: booking.customerId?.name || "Unknown",
+        serviceTitle: booking.serviceId?.title || "Unknown",
+        vendorName: booking.serviceId?.vendorId?.name || "Unknown",
+        amount: booking.serviceId?.price || 0,
+        paymentStatus,
+        createdAt: booking.createdAt,
+      };
+    });
+
+    res.status(200).json(payments);
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch admin payments",
+      error: error.message,
+    });
+  }
+};
+
+// ADMIN REVIEWS
+const getAdminReviews = async (req, res) => {
+  try {
+    const reviews = await Review.find()
+      .populate("customerId", "name email")
+      .populate("serviceId", "title category")
+      .populate("vendorId", "name email")
+      .sort({ createdAt: -1 });
+
+    const formattedReviews = reviews.map((review) => ({
+      _id: review._id,
+      customerName: review.customerId?.name || "Unknown",
+      customerEmail: review.customerId?.email || "",
+      serviceTitle: review.serviceId?.title || "Unknown",
+      serviceCategory: review.serviceId?.category || "",
+      vendorName: review.vendorId?.name || "Unknown",
+      vendorEmail: review.vendorId?.email || "",
+      rating: review.rating,
+      comment: review.comment,
+      createdAt: review.createdAt,
+    }));
+
+    res.status(200).json(formattedReviews);
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch admin reviews",
+      error: error.message,
+    });
+  }
+};
+
+// ADMIN REPORTS
+const getAdminReports = async (req, res) => {
+  try {
+    const totalCustomers = await User.countDocuments({ role: "customer" });
+    const totalVendors = await User.countDocuments({ role: "vendor" });
+    const totalServices = await Service.countDocuments();
+    const totalBookings = await Booking.countDocuments();
+    const totalReviews = await Review.countDocuments();
+
+    const revenueBookings = await Booking.find({
+      status: { $in: ["confirmed", "completed", "payment_done"] },
+    }).populate("serviceId", "price");
+
+    const totalRevenue = revenueBookings.reduce((sum, booking) => {
+      return sum + (booking.serviceId?.price || 0);
+    }, 0);
+
+    res.status(200).json({
+      totalCustomers,
+      totalVendors,
+      totalServices,
+      totalBookings,
+      totalReviews,
+      totalRevenue,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch admin reports",
+      error: error.message,
+    });
+  }
+};
+
+
+// GET ADMIN PROFILE
+const getAdminProfile = async (req, res) => {
+  try {
+    const admin = await User.findById(req.user.id).select("-password");
+
+    if (!admin) {
+      return res.status(404).json({ message: "Admin not found" });
+    }
+
+    res.json(admin);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// UPDATE ADMIN PROFILE
+const updateAdminProfile = async (req, res) => {
+  try {
+    const { name, email, phone } = req.body;
+
+    const admin = await User.findByIdAndUpdate(
+      req.user.id,
+      { name, email, phone },
+      { new: true }
+    ).select("-password");
+
+    res.json(admin);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+
+// CHANGE PASSWORD
+const changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword, confirmPassword } = req.body;
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      return res.status(400).json({
+        message: "All fields are required",
+      });
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        message: "Passwords do not match",
+      });
+    }
+
+    const admin = await User.findById(req.user.id);
+
+    if (!admin) {
+      return res.status(404).json({
+        message: "Admin not found",
+      });
+    }
+
+    const isMatch = await bcrypt.compare(
+      currentPassword,
+      admin.password
+    );
+
+    if (!isMatch) {
+      return res.status(400).json({
+        message: "Current password is incorrect",
+      });
+    }
+
+    admin.password = await bcrypt.hash(newPassword, 10);
+
+    await admin.save();
+
+    res.json({
+      message: "Password changed successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 
 module.exports = {
   getAdminDashboardStats,
-   getVendors,
+  getVendors,
   getCustomers,
   deleteUser,
-    updateVendorStatus,
-      getAllServicesForAdmin,
+  updateVendorStatus,
+  getAllServicesForAdmin,
   updateServiceByAdmin,
   deleteServiceByAdmin,
+  getAdminPayments,
+  getAdminReviews,
+  getAdminReports,
+    getAdminProfile,
+  updateAdminProfile,
+    changePassword,
+
 };
