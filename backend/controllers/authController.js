@@ -289,10 +289,13 @@ const resetPassword = async (req, res) => {
       });
     }
 
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-    user.password = hashedPassword;
-    await user.save();
+await User.findByIdAndUpdate(
+  user._id,
+  { password: hashedPassword },
+  { runValidators: false }
+);
 
     delete otpStore[phone];
 

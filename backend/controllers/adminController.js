@@ -1,4 +1,4 @@
-const User = require("../models/User");
+  const User = require("../models/User");
 const Booking = require("../models/Booking");
 const Service = require("../models/Service");
 const Review = require("../models/Review");
@@ -365,6 +365,12 @@ const changePassword = async (req, res) => {
       });
     }
 
+    if (newPassword.length < 6) {
+      return res.status(400).json({
+        message: "Password must be at least 6 characters",
+      });
+    }
+
     const admin = await User.findById(req.user.id);
 
     if (!admin) {
@@ -373,10 +379,7 @@ const changePassword = async (req, res) => {
       });
     }
 
-    const isMatch = await bcrypt.compare(
-      currentPassword,
-      admin.password
-    );
+    const isMatch = await bcrypt.compare(currentPassword, admin.password);
 
     if (!isMatch) {
       return res.status(400).json({
@@ -384,9 +387,16 @@ const changePassword = async (req, res) => {
       });
     }
 
-    admin.password = await bcrypt.hash(newPassword, 10);
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-    await admin.save();
+    await User.findByIdAndUpdate(
+      req.user.id,
+      { password: hashedPassword },
+      {
+        new: true,
+        runValidators: false,
+      }
+    );
 
     res.json({
       message: "Password changed successfully",
@@ -397,7 +407,6 @@ const changePassword = async (req, res) => {
     });
   }
 };
-
 
 module.exports = {
   getAdminDashboardStats,

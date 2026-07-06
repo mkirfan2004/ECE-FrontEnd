@@ -165,7 +165,17 @@ const changePassword = async (req, res) => {
       return res.status(400).json({ message: "Passwords do not match" });
     }
 
+    if (newPassword.length < 6) {
+      return res.status(400).json({
+        message: "Password must be at least 6 characters",
+      });
+    }
+
     const user = await User.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
 
     const isMatch = await bcrypt.compare(currentPassword, user.password);
 
@@ -173,8 +183,13 @@ const changePassword = async (req, res) => {
       return res.status(400).json({ message: "Current password is incorrect" });
     }
 
-    user.password = await bcrypt.hash(newPassword, 10);
-    await user.save();
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    await User.findByIdAndUpdate(
+      req.user.id,
+      { password: hashedPassword },
+      { runValidators: false }
+    );
 
     res.json({ message: "Password changed successfully" });
   } catch (error) {
@@ -188,6 +203,6 @@ module.exports = {
   updateProfile,
   sendPhoneOtp,
   verifyPhoneOtp,
-    getProfile,
+  getProfile,
   changePassword,
 };

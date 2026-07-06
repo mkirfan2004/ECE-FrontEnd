@@ -19,6 +19,7 @@ import VendorProfile from "./pages/VendorProfile";
 import AddService from "./pages/AddService";
 import MyServices from "./pages/MyServices";
 import EditService from "./pages/EditService";
+import VendorSettings from "./pages/VendorSettings";
 
 import AdminBookings from "./pages/AdminBookings";
 import AdminLayout from "./layout/AdminLayout";
@@ -82,6 +83,7 @@ function App() {
           <Route path="reviews" element={<VendorReviews />} />
           <Route path="profile" element={<VendorProfile />} />
           <Route path="notifications" element={<Notifications />} />
+          <Route path="settings" element={<VendorSettings />} />
         </Route>
 
         {/* SUPER ADMIN */}

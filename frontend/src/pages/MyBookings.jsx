@@ -174,9 +174,38 @@ export default function MyBookings() {
                       GPay / UPI Payment
                     </h3>
 
-                    <p>Amount: ₹{booking.paymentAmount || booking.serviceId?.price}</p>
-                    <p>UPI ID: {booking.upiId || "eventece@okaxis"}</p>
-                    <p>Payment Status: {booking.paymentStatus}</p>
+                    <p>
+  Amount:
+  <span className="font-semibold text-green-600">
+    {" "}
+    {booking.currency || "INR ₹"}{" "}
+    {booking.paymentAmount || booking.serviceId?.price}
+  </span>
+</p>
+
+<p>
+  UPI ID:
+  <span className="font-semibold text-blue-600">
+    {" "}
+    {booking.upiId}
+  </span>
+</p>
+
+<p>
+  Commission:
+  <span className="font-semibold text-purple-600">
+    {" "}
+    {booking.commission}%
+  </span>
+</p>
+
+<p>
+  Payment Status:
+  <span className="font-semibold">
+    {" "}
+    {booking.paymentStatus}
+  </span>
+</p>
 
                     {booking.transactionId && (
                       <p>Transaction ID: {booking.transactionId}</p>

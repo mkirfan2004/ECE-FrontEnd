@@ -3,12 +3,12 @@ const Service = require("../models/Service");
 const Notification = require("../models/Notification");
 const Review = require("../models/Review");
 const User = require("../models/User");
+const Settings = require("../models/Settings");
 
 // ADMIN NOTIFICATION
 const notifyAdmin = async (message) => {
   try {
     const admins = await User.find({ role: "admin" });
-
 
     for (const admin of admins) {
       await Notification.create({
@@ -61,14 +61,19 @@ const createBooking = async (req, res) => {
       }
     }
 
+    const settings = await Settings.findOne();
+
     const booking = await Booking.create({
       customerId,
       serviceId,
       eventDate,
       status: "pending",
       paymentStatus: "not_required",
+      paymentMethod: "GPay / UPI",
       paymentAmount: service.price || 0,
-      upiId: "eventece@okaxis",
+      upiId: settings?.payment?.upiId || "eventece@okaxis",
+      commission: settings?.payment?.commission || 10,
+      currency: settings?.payment?.currency || "INR ₹",
     });
 
     await Notification.create({
@@ -250,8 +255,10 @@ const adminUpdateBookingStatus = async (req, res) => {
         ? {
             status: "payment_pending",
             paymentStatus: "pending",
-            paymentAmount: bookingData.serviceId.price || 0,
-            upiId: "eventece@okaxis",
+            paymentAmount: bookingData.serviceId?.price || 0,
+            upiId: bookingData.upiId || "eventece@okaxis",
+            commission: bookingData.commission || 10,
+            currency: bookingData.currency || "INR ₹",
             paymentRequestedAt: new Date(),
             adminDecisionAt: new Date(),
           }
@@ -261,11 +268,9 @@ const adminUpdateBookingStatus = async (req, res) => {
             adminDecisionAt: new Date(),
           };
 
-    const booking = await Booking.findByIdAndUpdate(
-      req.params.id,
-      updateData,
-      { returnDocument: "after" }
-    ).populate("serviceId");
+    const booking = await Booking.findByIdAndUpdate(req.params.id, updateData, {
+      returnDocument: "after",
+    }).populate("serviceId");
 
     if (!booking) {
       return res.status(404).json({ message: "Booking not found" });
@@ -275,7 +280,7 @@ const adminUpdateBookingStatus = async (req, res) => {
       userId: booking.customerId,
       message:
         status === "payment_pending"
-          ? `Super Admin approved your booking for ${booking.serviceId.title}. Please pay ₹${booking.paymentAmount} using UPI ID: ${booking.upiId}.`
+          ? `Super Admin approved your booking for ${booking.serviceId.title}. Please pay ${booking.currency || "INR ₹"} ${booking.paymentAmount} using UPI ID: ${booking.upiId}.`
           : `Super Admin rejected your booking for ${booking.serviceId.title}.`,
     });
 

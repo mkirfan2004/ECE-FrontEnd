@@ -56,21 +56,34 @@ const bookingSchema = new mongoose.Schema(
       default: "GPay / UPI",
     },
 
-    paymentAmount: {
-      type: Number,
-      default: 0,
-    },
+   
+   paymentAmount: {
+  type: Number,
+  default: 0,
+},
 
-    upiId: {
-      type: String,
-      default: "eventece@okaxis",
-    },
+upiId: {
+  type: String,
+  default: "eventece@okaxis",
+},
 
-    transactionId: {
-      type: String,
-      default: "",
-    },
+commission: {
+  type: Number,
+  default: 10,
+},
 
+currency: {
+  type: String,
+  default: "INR ₹",
+},
+
+transactionId: {
+  type: String,
+  default: "",
+},
+  
+
+ 
     paymentScreenshot: {
       type: String,
       default: "",

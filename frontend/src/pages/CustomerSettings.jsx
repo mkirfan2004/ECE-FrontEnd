@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FaLock,
   FaBell,
@@ -12,14 +12,56 @@ import api from "../services/api";
 export default function CustomerSettings() {
   const [showPasswordForm, setShowPasswordForm] = useState(false);
 
+  const [platformSettings, setPlatformSettings] = useState({
+    supportEmail: "support@eventece.com",
+    supportPhone: "+91 98765 43210",
+  });
+
   const [passwordData, setPasswordData] = useState({
     currentPassword: "",
     newPassword: "",
     confirmPassword: "",
   });
 
+  useEffect(() => {
+    fetchSettings();
+  }, []);
+
+  const fetchSettings = async () => {
+    try {
+      const res = await api.get("/settings");
+
+      if (res.data.platform) {
+        setPlatformSettings({
+          supportEmail:
+            res.data.platform.supportEmail || "support@eventece.com",
+          supportPhone:
+            res.data.platform.supportPhone || "+91 98765 43210",
+        });
+      }
+    } catch (error) {
+      console.log("Settings fetch error:", error);
+    }
+  };
+
   const changePassword = async () => {
     try {
+      if (
+        !passwordData.currentPassword ||
+        !passwordData.newPassword ||
+        !passwordData.confirmPassword
+      ) {
+        return alert("All password fields are required");
+      }
+
+      if (passwordData.newPassword !== passwordData.confirmPassword) {
+        return alert("New password and confirm password do not match");
+      }
+
+      if (passwordData.newPassword.length < 6) {
+        return alert("Password must be at least 6 characters");
+      }
+
       await api.put("/users/change-password", passwordData, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -78,6 +120,7 @@ export default function CustomerSettings() {
                   })
                 }
               />
+
               <input
                 type="password"
                 className="border rounded-xl px-4 py-3"
@@ -90,6 +133,7 @@ export default function CustomerSettings() {
                   })
                 }
               />
+
               <input
                 type="password"
                 className="border rounded-xl px-4 py-3"
@@ -162,13 +206,17 @@ export default function CustomerSettings() {
           <div className="border rounded-xl p-4">
             <FaEnvelope className="text-sky-500 mb-2" />
             <h3 className="font-semibold text-slate-800">Contact Support</h3>
-            <p className="text-sm text-slate-500">support@eventece.com</p>
+            <p className="text-sm text-slate-500">
+              {platformSettings.supportEmail}
+            </p>
           </div>
 
           <div className="border rounded-xl p-4">
             <FaPhone className="text-sky-500 mb-2" />
             <h3 className="font-semibold text-slate-800">Support Phone</h3>
-            <p className="text-sm text-slate-500">+91 98765 43210</p>
+            <p className="text-sm text-slate-500">
+              {platformSettings.supportPhone}
+            </p>
           </div>
 
           <div className="border rounded-xl p-4">

@@ -9,7 +9,7 @@ import {
   FaStar,
   FaUserTie,
   FaSignOutAlt,
-  FaBars,FaHome,FaBell ,
+  FaBars,FaHome,FaBell ,FaCog,
 } from "react-icons/fa";
 
 export default function VendorLayout() {
@@ -66,56 +66,59 @@ export default function VendorLayout() {
           </div>
         )}
 
-        <nav className="px-4 py-6 space-y-2">
-          <NavLink to="/vendor/dashboard" className={linkClass}>
-            <FaChartPie className="text-lg min-w-6" />
-            {isOpen && <span className="ml-3">Dashboard</span>}
-          </NavLink>
+    <nav className="px-4 py-5 space-y-1">
+    <NavLink to="/vendor/dashboard" className={linkClass}>
+    <FaChartPie className="text-lg min-w-6" />
+    {isOpen && <span className="ml-3">Dashboard</span>}
+  </NavLink>
 
-          <NavLink to="/vendor/add-service" className={linkClass}>
-            <FaPlusCircle className="text-lg min-w-6" />
-            {isOpen && <span className="ml-3">Add Service</span>}
-          </NavLink>
+  <NavLink to="/vendor/add-service" className={linkClass}>
+    <FaPlusCircle className="text-lg min-w-6" />
+    {isOpen && <span className="ml-3">Add Service</span>}
+  </NavLink>
 
-          <NavLink to="/vendor/my-services" className={linkClass}>
-            <FaBriefcase className="text-lg min-w-6" />
-            {isOpen && <span className="ml-3">My Services</span>}
-          </NavLink>
+  <NavLink to="/vendor/my-services" className={linkClass}>
+    <FaBriefcase className="text-lg min-w-6" />
+    {isOpen && <span className="ml-3">My Services</span>}
+  </NavLink>
 
-          <NavLink to="/vendor/bookings" className={linkClass}>
-            <FaCalendarAlt className="text-lg min-w-6" />
-            {isOpen && <span className="ml-3">My-Bookings</span>}
-          </NavLink>
+  <NavLink to="/vendor/bookings" className={linkClass}>
+    <FaCalendarAlt className="text-lg min-w-6" />
+    {isOpen && <span className="ml-3">My Bookings</span>}
+  </NavLink>
 
-<NavLink to="/vendor/notifications" className={linkClass}>
-  <FaBell />
-  {isOpen && <span>Notifications</span>}
-</NavLink>
-             
-          <NavLink to="/vendor/reviews" className={linkClass}>
-            <FaStar className="text-lg min-w-6" />
-            {isOpen && <span className="ml-3">Reviews</span>}
-          </NavLink>
+  <NavLink to="/vendor/notifications" className={linkClass}>
+    <FaBell className="text-lg min-w-6" />
+    {isOpen && <span className="ml-3">Notifications</span>}
+  </NavLink>
 
-          <NavLink to="/vendor/profile" className={linkClass}>
-            <FaUserTie className="text-lg min-w-6" />
-            {isOpen && <span className="ml-3">Profile</span>}
-          </NavLink>
+  <NavLink to="/vendor/reviews" className={linkClass}>
+    <FaStar className="text-lg min-w-6" />
+    {isOpen && <span className="ml-3">Reviews</span>}
+  </NavLink>
 
-        <NavLink to="/" end className={linkClass}>
-  <FaHome className="text-lg min-w-6" />
-  {isOpen && <span className="ml-3">Home</span>}
-</NavLink>
+  <NavLink to="/vendor/profile" className={linkClass}>
+    <FaUserTie className="text-lg min-w-6" />
+    {isOpen && <span className="ml-3">Profile</span>}
+  </NavLink>
 
-          
-        </nav>
+  <NavLink to="/vendor/settings" className={linkClass}>
+    <FaCog className="text-lg min-w-6" />
+    {isOpen && <span className="ml-3">Settings</span>}
+  </NavLink>
+
+  <NavLink to="/" end className={linkClass}>
+    <FaHome className="text-lg min-w-6" />
+    {isOpen && <span className="ml-3">Home</span>}
+  </NavLink>
+</nav>
 
         
 
-        <div className="absolute bottom-6 left-0 w-full px-4">
+        <div className="absolute bottom-3 left-0 w-full px-4 bg-slate-900">
           <button
             onClick={logout}
-            className="w-full flex items-center px-3 py-3 rounded-xl text-red-300 hover:bg-red-500 hover:text-white transition-all"
+            className="w-full flex items-center px-3 py-2.5rounded-xl text-red-300 hover:bg-red-500 hover:text-white transition-all"
           >
             <FaSignOutAlt className="text-lg min-w-6" />
             {isOpen && <span className="ml-3">Logout</span>}

@@ -93,15 +93,17 @@ export default function CustomerLayout() {
             {isOpen && <span className="ml-3">Profile</span>}
           </NavLink>
 
+              <NavLink to="/customer/settings" className={linkClass}>
+  <FaCog className="text-lg min-w-6" />
+  {isOpen && <span className="ml-3">Settings</span>}
+</NavLink>
+
           <NavLink to="/" end className={linkClass}>
             <FaHome className="text-lg min-w-6" />
             {isOpen && <span className="ml-3">Home</span>}
           </NavLink>
 
-      <NavLink to="/customer/settings" className={linkClass}>
-  <FaCog className="text-lg min-w-6" />
-  {isOpen && <span className="ml-3">Settings</span>}
-</NavLink>
+  
 
         </nav>
 

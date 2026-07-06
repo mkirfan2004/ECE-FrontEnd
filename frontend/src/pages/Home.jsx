@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 import {
   FaCalendarAlt,
   FaGlassCheers,
@@ -10,12 +11,38 @@ import {
   FaUserPlus,
   FaSignOutAlt,
 } from "react-icons/fa";
+import api from "../services/api";
 
 export default function Home() {
   const token = localStorage.getItem("token");
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
 
- 
+  const [platformSettings, setPlatformSettings] = useState({
+    websiteName: "EVENT EASE",
+    supportEmail: "",
+    supportPhone: "",
+    companyAddress: "",
+  });
+
+  useEffect(() => {
+    fetchPlatformSettings();
+  }, []);
+
+  const fetchPlatformSettings = async () => {
+    try {
+      const res = await api.get("/settings");
+
+      if (res.data.platform) {
+        setPlatformSettings({
+          websiteName: res.data.platform.websiteName || "EVENT EASE",
+          supportEmail: res.data.platform.supportEmail || "",
+          supportPhone: res.data.platform.supportPhone || "",
+          companyAddress: res.data.platform.companyAddress || "",
+        });
+      }
+    } catch (error) {
+      console.log("Platform settings error:", error);
+    }
+  };
 
   const services = [
     {
@@ -49,7 +76,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      {/* NAVBAR */}
       <nav className="bg-white shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
           <div className="flex items-center gap-3">
@@ -59,7 +85,7 @@ export default function Home() {
 
             <div>
               <h1 className="text-2xl font-extrabold text-slate-900">
-                EVENT EASE
+                {platformSettings.websiteName}
               </h1>
               <p className="text-xs text-gray-500">
                 Event Easy And Complete Experience
@@ -68,42 +94,41 @@ export default function Home() {
           </div>
 
           <div className="flex gap-3">
-   {!token ? (
-  <>
-    <Link
-      to="/login"
-      className="flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 rounded-xl font-semibold transition"
-    >
-      <FaSignInAlt />
-      Login
-    </Link>
+            {!token ? (
+              <>
+                <Link
+                  to="/login"
+                  className="flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 rounded-xl font-semibold transition"
+                >
+                  <FaSignInAlt />
+                  Login
+                </Link>
 
-    <Link
-      to="/register"
-      className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl font-semibold transition"
-    >
-      <FaUserPlus />
-      Register
-    </Link>
-  </>
-) : (
-  <button
-    onClick={() => {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      window.location.href = "/";
-    }}
-    className="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl font-semibold transition"
-  >
-    <FaSignOutAlt />
-    Logout
-  </button>
-)}
+                <Link
+                  to="/register"
+                  className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl font-semibold transition"
+                >
+                  <FaUserPlus />
+                  Register
+                </Link>
+              </>
+            ) : (
+              <button
+                onClick={() => {
+                  localStorage.removeItem("token");
+                  localStorage.removeItem("user");
+                  window.location.href = "/";
+                }}
+                className="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl font-semibold transition"
+              >
+                <FaSignOutAlt />
+                Logout
+              </button>
+            )}
           </div>
         </div>
       </nav>
 
-      {/* HERO */}
       <section
         className="relative min-h-[560px] bg-cover bg-center"
         style={{
@@ -120,7 +145,7 @@ export default function Home() {
             </p>
 
             <h1 className="text-5xl md:text-6xl font-extrabold mb-6">
-              EVENT EASE
+              {platformSettings.websiteName}
             </h1>
 
             <p className="text-xl md:text-2xl text-gray-200 mb-8">
@@ -128,12 +153,13 @@ export default function Home() {
             </p>
 
             <div className="flex gap-4 flex-wrap">
-             <Link
-  to="/customer/services"
-  className="px-6 py-3 bg-sky-500 text-white rounded-xl hover:bg-sky-600 transition"
->
-  Explore Services
-</Link>
+              <Link
+                to="/customer/services"
+                className="px-6 py-3 bg-sky-500 text-white rounded-xl hover:bg-sky-600 transition"
+              >
+                Explore Services
+              </Link>
+
               <Link
                 to="/register"
                 className="bg-white text-slate-900 hover:bg-gray-200 px-8 py-4 rounded-xl text-lg font-semibold transition"
@@ -145,7 +171,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SERVICES */}
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-6">
           <h2 className="text-4xl font-bold text-center mb-4">
@@ -174,17 +199,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* WHY CHOOSE */}
       <section className="py-16 bg-gray-100">
         <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-10 items-center">
           <div>
             <h2 className="text-4xl font-bold mb-6">
-              Why Choose EVENT EASE?
+              Why Choose {platformSettings.websiteName}?
             </h2>
 
             <p className="text-gray-600 mb-6">
-              EVENT EASE helps customers book event services easily and helps
-              vendors manage their business professionally.
+              {platformSettings.websiteName} helps customers book event services
+              easily and helps vendors manage their business professionally.
             </p>
 
             <div className="space-y-4">
@@ -210,9 +234,28 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="bg-slate-900 text-white py-6 text-center">
-        <p>© 2026 EVENT EASE. All Rights Reserved.</p>
+      <footer className="bg-slate-900 text-white py-8">
+        <div className="max-w-7xl mx-auto px-6 text-center space-y-2">
+          <h3 className="text-xl font-bold">
+            {platformSettings.websiteName}
+          </h3>
+
+          {platformSettings.companyAddress && (
+            <p className="text-gray-300">{platformSettings.companyAddress}</p>
+          )}
+
+          {platformSettings.supportEmail && (
+            <p className="text-gray-300">{platformSettings.supportEmail}</p>
+          )}
+
+          {platformSettings.supportPhone && (
+            <p className="text-gray-300">{platformSettings.supportPhone}</p>
+          )}
+
+          <p className="text-gray-400">
+            © 2026 {platformSettings.websiteName}. All Rights Reserved.
+          </p>
+        </div>
       </footer>
     </div>
   );

@@ -18,8 +18,10 @@ const userSchema = new mongoose.Schema(
 
     phone: {
       type: String,
-      required: true,
+      required: [true, "Phone number is required"],
       trim: true,
+      unique: true,
+      match: [/^[0-9]{10}$/, "Phone number must be exactly 10 digits"],
     },
 
     password: {
