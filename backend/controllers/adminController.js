@@ -1,4 +1,4 @@
-  const User = require("../models/User");
+const User = require("../models/User");
 const Booking = require("../models/Booking");
 const Service = require("../models/Service");
 const Review = require("../models/Review");
@@ -22,7 +22,7 @@ const getAdminDashboardStats = async (req, res) => {
     const paymentDoneBookings = await Booking.countDocuments({
       status: "payment_done",
     });
-    const confirmedBookingsCount = await Booking.countDocuments({
+    const confirmedBookings = await Booking.countDocuments({
       status: "confirmed",
     });
     const completedBookings = await Booking.countDocuments({
@@ -31,18 +31,14 @@ const getAdminDashboardStats = async (req, res) => {
 
     const totalReviews = await Review.countDocuments();
 
-const revenueBookings = await Booking.find({
-  status: "confirmed",
-  paymentStatus: "verified",
-}).populate("serviceId", "price");
+    const revenueBookings = await Booking.find({
+      status: { $in: ["confirmed", "completed", "payment_done"] },
+      paymentStatus: "verified",
+    }).populate("serviceId", "price");
 
-
-
-
-
-const totalRevenue = revenueBookings.reduce((sum, booking) => {
-  return sum + (Number(booking.serviceId?.price) || 0);
-}, 0);
+    const totalRevenue = revenueBookings.reduce((sum, booking) => {
+      return sum + (Number(booking.serviceId?.price) || 0);
+    }, 0);
 
     const recentBookings = await Booking.find()
       .populate("customerId", "name email")
@@ -66,7 +62,7 @@ const totalRevenue = revenueBookings.reduce((sum, booking) => {
       vendorApprovedBookings,
       paymentPendingBookings,
       paymentDoneBookings,
-      confirmedBookings: confirmedBookingsCount,
+      confirmedBookings,
       completedBookings,
       totalReviews,
       totalRevenue,
@@ -80,7 +76,10 @@ const totalRevenue = revenueBookings.reduce((sum, booking) => {
 // GET VENDORS
 const getVendors = async (req, res) => {
   try {
-    const vendors = await User.find({ role: "vendor" }).select("-password");
+    const vendors = await User.find({ role: "vendor" })
+      .select("-password")
+      .sort({ createdAt: -1 });
+
     res.json(vendors);
   } catch (error) {
     res.status(500).json({ message: "Failed to fetch vendors" });
@@ -90,7 +89,10 @@ const getVendors = async (req, res) => {
 // GET CUSTOMERS
 const getCustomers = async (req, res) => {
   try {
-    const customers = await User.find({ role: "customer" }).select("-password");
+    const customers = await User.find({ role: "customer" })
+      .select("-password")
+      .sort({ createdAt: -1 });
+
     res.json(customers);
   } catch (error) {
     res.status(500).json({ message: "Failed to fetch customers" });
@@ -109,6 +111,7 @@ const deleteUser = async (req, res) => {
     }
 
     await User.findByIdAndDelete(req.params.id);
+
     res.json({ message: "User deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: "Failed to delete user" });
@@ -144,7 +147,7 @@ const updateVendorStatus = async (req, res) => {
   }
 };
 
-// GET ALL SERVICES
+// GET ALL SERVICES FOR ADMIN
 const getAllServicesForAdmin = async (req, res) => {
   try {
     const services = await Service.find()
@@ -157,7 +160,7 @@ const getAllServicesForAdmin = async (req, res) => {
   }
 };
 
-// UPDATE SERVICE
+// UPDATE SERVICE BY ADMIN
 const updateServiceByAdmin = async (req, res) => {
   try {
     const { title, description, category, price, image } = req.body;
@@ -183,7 +186,7 @@ const updateServiceByAdmin = async (req, res) => {
   }
 };
 
-// DELETE SERVICE
+// DELETE SERVICE BY ADMIN
 const deleteServiceByAdmin = async (req, res) => {
   try {
     const service = await Service.findById(req.params.id);
@@ -191,6 +194,7 @@ const deleteServiceByAdmin = async (req, res) => {
     if (!service) return res.status(404).json({ message: "Service not found" });
 
     await Service.findByIdAndDelete(req.params.id);
+
     res.json({ message: "Service deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: "Failed to delete service" });
@@ -213,19 +217,17 @@ const getAdminPayments = async (req, res) => {
       .sort({ createdAt: -1 });
 
     const payments = bookings.map((booking) => {
-      const status = booking.status?.toLowerCase();
-
       let paymentStatus = "Pending";
 
-      if (
-        status === "confirmed" ||
-        status === "completed" ||
-        status === "payment_done"
-      ) {
+      if (booking.paymentStatus === "verified") {
         paymentStatus = "Paid";
       }
 
-      if (status === "rejected" || status === "cancelled") {
+      if (
+        booking.status === "cancelled" ||
+        booking.status === "admin_rejected" ||
+        booking.status === "vendor_rejected"
+      ) {
         paymentStatus = "Cancelled";
       }
 
@@ -233,10 +235,12 @@ const getAdminPayments = async (req, res) => {
         _id: booking._id,
         bookingStatus: booking.status,
         customerName: booking.customerId?.name || "Unknown",
+        customerEmail: booking.customerId?.email || "",
         serviceTitle: booking.serviceId?.title || "Unknown",
         vendorName: booking.serviceId?.vendorId?.name || "Unknown",
-        amount: booking.serviceId?.price || 0,
+        amount: Number(booking.serviceId?.price) || 0,
         paymentStatus,
+        transactionId: booking.transactionId || "",
         createdAt: booking.createdAt,
       };
     });
@@ -281,22 +285,195 @@ const getAdminReviews = async (req, res) => {
   }
 };
 
-// ADMIN REPORTS
+// ADMIN REPORTS WITH FILTER + CUSTOM DATE RANGE
 const getAdminReports = async (req, res) => {
   try {
+    const { filter = "year", startDate, endDate } = req.query;
+
     const totalCustomers = await User.countDocuments({ role: "customer" });
     const totalVendors = await User.countDocuments({ role: "vendor" });
     const totalServices = await Service.countDocuments();
     const totalBookings = await Booking.countDocuments();
     const totalReviews = await Review.countDocuments();
 
-    const revenueBookings = await Booking.find({
-      status: { $in: ["confirmed", "completed", "payment_done"] },
-    }).populate("serviceId", "price");
+    const pendingBookings = await Booking.countDocuments({ status: "pending" });
+    const confirmedBookings = await Booking.countDocuments({
+      status: "confirmed",
+    });
+    const completedBookings = await Booking.countDocuments({
+      status: "completed",
+    });
+    const cancelledBookings = await Booking.countDocuments({
+      status: "cancelled",
+    });
 
-    const totalRevenue = revenueBookings.reduce((sum, booking) => {
-      return sum + (booking.serviceId?.price || 0);
-    }, 0);
+    const now = new Date();
+
+    const todayStart = new Date(now);
+    todayStart.setHours(0, 0, 0, 0);
+
+    const todayEnd = new Date(now);
+    todayEnd.setHours(23, 59, 59, 999);
+
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const monthEnd = new Date(
+      now.getFullYear(),
+      now.getMonth() + 1,
+      0,
+      23,
+      59,
+      59,
+      999
+    );
+
+    const yearStart = new Date(now.getFullYear(), 0, 1);
+    const yearEnd = new Date(now.getFullYear(), 11, 31, 23, 59, 59, 999);
+
+    const revenueFilter = {
+      status: { $in: ["confirmed", "completed", "payment_done"] },
+      paymentStatus: "verified",
+    };
+
+    const calculateRevenue = async (extraFilter = {}) => {
+      const bookings = await Booking.find({
+        ...revenueFilter,
+        ...extraFilter,
+      }).populate("serviceId", "price");
+
+      return bookings.reduce((sum, booking) => {
+        return sum + (Number(booking.serviceId?.price) || 0);
+      }, 0);
+    };
+
+    const todayRevenue = await calculateRevenue({
+      createdAt: { $gte: todayStart, $lte: todayEnd },
+    });
+
+    const monthlyRevenue = await calculateRevenue({
+      createdAt: { $gte: monthStart, $lte: monthEnd },
+    });
+
+    const yearlyRevenue = await calculateRevenue({
+      createdAt: { $gte: yearStart, $lte: yearEnd },
+    });
+
+    const totalRevenue = await calculateRevenue();
+
+    const getGraphRange = () => {
+      if (filter === "today") {
+        return {
+          start: todayStart,
+          end: todayEnd,
+          type: "hour",
+        };
+      }
+
+      if (filter === "week") {
+        const weekStart = new Date(now);
+        weekStart.setDate(now.getDate() - 6);
+        weekStart.setHours(0, 0, 0, 0);
+
+        return {
+          start: weekStart,
+          end: todayEnd,
+          type: "day",
+        };
+      }
+
+      if (filter === "month") {
+        return {
+          start: monthStart,
+          end: monthEnd,
+          type: "day",
+        };
+      }
+
+      if (filter === "custom" && startDate && endDate) {
+        const customStart = new Date(startDate);
+        customStart.setHours(0, 0, 0, 0);
+
+        const customEnd = new Date(endDate);
+        customEnd.setHours(23, 59, 59, 999);
+
+        const diffDays = Math.ceil(
+          (customEnd - customStart) / (1000 * 60 * 60 * 24)
+        );
+
+        return {
+          start: customStart,
+          end: customEnd,
+          type: diffDays <= 1 ? "hour" : "day",
+        };
+      }
+
+      return {
+        start: yearStart,
+        end: yearEnd,
+        type: "month",
+      };
+    };
+
+    const graphRange = getGraphRange();
+
+    const graphData = [];
+
+    if (graphRange.type === "hour") {
+      for (let i = 0; i < 24; i++) {
+        const start = new Date(graphRange.start);
+        start.setHours(i, 0, 0, 0);
+
+        const end = new Date(graphRange.start);
+        end.setHours(i, 59, 59, 999);
+
+        const revenue = await calculateRevenue({
+          createdAt: { $gte: start, $lte: end },
+        });
+
+        graphData.push({
+          label: `${i}:00`,
+          revenue,
+        });
+      }
+    }
+
+    if (graphRange.type === "day") {
+      const current = new Date(graphRange.start);
+
+      while (current <= graphRange.end) {
+        const start = new Date(current);
+        start.setHours(0, 0, 0, 0);
+
+        const end = new Date(current);
+        end.setHours(23, 59, 59, 999);
+
+        const revenue = await calculateRevenue({
+          createdAt: { $gte: start, $lte: end },
+        });
+
+        graphData.push({
+          label: `${start.getDate()}/${start.getMonth() + 1}`,
+          revenue,
+        });
+
+        current.setDate(current.getDate() + 1);
+      }
+    }
+
+    if (graphRange.type === "month") {
+      for (let i = 0; i < 12; i++) {
+        const start = new Date(now.getFullYear(), i, 1);
+        const end = new Date(now.getFullYear(), i + 1, 0, 23, 59, 59, 999);
+
+        const revenue = await calculateRevenue({
+          createdAt: { $gte: start, $lte: end },
+        });
+
+        graphData.push({
+          label: start.toLocaleString("default", { month: "short" }),
+          revenue,
+        });
+      }
+    }
 
     res.status(200).json({
       totalCustomers,
@@ -304,7 +481,19 @@ const getAdminReports = async (req, res) => {
       totalServices,
       totalBookings,
       totalReviews,
+
+      pendingBookings,
+      confirmedBookings,
+      completedBookings,
+      cancelledBookings,
+
+      todayRevenue,
+      monthlyRevenue,
+      yearlyRevenue,
       totalRevenue,
+
+      graphData,
+      selectedFilter: filter,
     });
   } catch (error) {
     res.status(500).json({
@@ -313,7 +502,6 @@ const getAdminReports = async (req, res) => {
     });
   }
 };
-
 
 // GET ADMIN PROFILE
 const getAdminProfile = async (req, res) => {
@@ -338,7 +526,7 @@ const updateAdminProfile = async (req, res) => {
     const admin = await User.findByIdAndUpdate(
       req.user.id,
       { name, email, phone },
-      { new: true }
+      { new: true, runValidators: false }
     ).select("-password");
 
     res.json(admin);
@@ -346,7 +534,6 @@ const updateAdminProfile = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 // CHANGE PASSWORD
 const changePassword = async (req, res) => {
@@ -420,8 +607,7 @@ module.exports = {
   getAdminPayments,
   getAdminReviews,
   getAdminReports,
-    getAdminProfile,
+  getAdminProfile,
   updateAdminProfile,
-    changePassword,
-
+  changePassword,
 };

@@ -13,7 +13,7 @@ import {
   FaCog,
   FaSignOutAlt,
   FaBell,
-    FaHome, 
+  FaHome,
 } from "react-icons/fa";
 
 import AdminTopbar from "../components/AdminTopbar";
@@ -72,14 +72,14 @@ export default function AdminLayout() {
           </div>
         )}
 
-           <nav
-  className="flex-1 px-4 py-5 space-y-2 overflow-y-auto admin-sidebar-scroll"
-  style={{
-    scrollbarWidth: "thin",
-    scrollbarColor: "#38bdf8 #0f172a",
-  }}
->
-            <NavLink to="/admin/dashboard" className={linkClass}>
+        <nav
+          className="flex-1 px-4 py-5 space-y-2 overflow-y-auto admin-sidebar-scroll"
+          style={{
+            scrollbarWidth: "thin",
+            scrollbarColor: "#38bdf8 #0f172a",
+          }}
+        >
+          <NavLink to="/admin/dashboard" className={linkClass}>
             <FaChartPie className="text-lg min-w-6" />
             {isOpen && <span className="ml-3">Dashboard</span>}
           </NavLink>
@@ -130,13 +130,12 @@ export default function AdminLayout() {
           </NavLink>
         </nav>
 
-        
+        <div className="px-4 py-4 border-t border-slate-700 bg-slate-900">
+          <NavLink to="/" end className={linkClass}>
+            <FaHome className="text-lg min-w-6" />
+            {isOpen && <span className="ml-3">Home</span>}
+          </NavLink>
 
-       <div className="px-4 py-4 border-t border-slate-700 bg-slate-900">
-        <NavLink to="/" end className={linkClass}>
-  <FaHome className="text-lg min-w-6" />
-  {isOpen && <span className="ml-3">Home</span>}
-</NavLink>
           <button
             onClick={logout}
             className="w-full flex items-center px-3 py-3 rounded-xl text-red-300 hover:bg-red-500 hover:text-white transition-all"
@@ -144,8 +143,6 @@ export default function AdminLayout() {
             <FaSignOutAlt className="text-lg min-w-6" />
             {isOpen && <span className="ml-3">Logout</span>}
           </button>
-          
-          
         </div>
       </aside>
 
@@ -154,12 +151,11 @@ export default function AdminLayout() {
           isOpen ? "ml-64" : "ml-20"
         }`}
       >
-        <AdminTopbar />
+        <AdminTopbar isSidebarOpen={isOpen} />
 
-        <main className="pt-20 px-6 pb-6">
-  <Outlet />
-</main>
-      
+        <main className="pt-24 px-6 pb-6 min-h-screen">
+          <Outlet />
+        </main>
       </div>
     </div>
   );

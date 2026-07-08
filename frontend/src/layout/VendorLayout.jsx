@@ -77,7 +77,7 @@ export default function VendorLayout() {
     {isOpen && <span className="ml-3">Add Service</span>}
   </NavLink>
 
-  <NavLink to="/vendor/my-services" className={linkClass}>
+  <NavLink to="/vendor/services" className={linkClass}>
     <FaBriefcase className="text-lg min-w-6" />
     {isOpen && <span className="ml-3">My Services</span>}
   </NavLink>

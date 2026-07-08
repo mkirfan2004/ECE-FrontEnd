@@ -15,6 +15,7 @@ import api from "../services/api";
 
 export default function Home() {
   const token = localStorage.getItem("token");
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
 
   const [platformSettings, setPlatformSettings] = useState({
     websiteName: "EVENT EASE",
@@ -154,7 +155,7 @@ export default function Home() {
 
             <div className="flex gap-4 flex-wrap">
               <Link
-                to="/customer/services"
+                to={`/${user?.role}/services`}
                 className="px-6 py-3 bg-sky-500 text-white rounded-xl hover:bg-sky-600 transition"
               >
                 Explore Services

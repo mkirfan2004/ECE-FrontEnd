@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const sendEmail = require("../utils/sendEmail");
 
 
 const otpStore = {};
@@ -45,12 +46,15 @@ const sendRegisterOtp = async (req, res) => {
       verified: false,
     };
 
-    console.log(`Register OTP for ${phone}: ${otp}`);
+  await sendEmail(
+  email,
+  "Event Ease",
+  `Dear user OTP is ${otp}. It is valid for 5 minutes.`
+);
 
-    res.json({
-      message: "OTP sent successfully",
-      demoOtp: otp,
-    });
+res.json({
+  message: "OTP sent to your email successfully",
+}); 
   } catch (error) {
     res.status(500).json({
       message: error.message,
@@ -122,10 +126,18 @@ const verifyRegisterOtp = async (req, res) => {
 
     delete otpStore[phone];
 
-    res.status(201).json({
-      message: "Account created successfully",
-      user,
-    });
+  res.status(201).json({
+  message: "Account created successfully",
+  user: {
+    _id: user._id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    role: user.role,
+    status: user.status,
+    isPhoneVerified: user.isPhoneVerified,
+  },
+});
   } catch (error) {
     res.status(500).json({
       message: error.message,
@@ -176,11 +188,19 @@ if (user.role === "vendor" && user.status !== "approved") {
       }
     );
 
-    res.status(200).json({
-      message: "Login successful",
-      token,
-      user,
-    });
+   res.status(200).json({
+  message: "Login successful",
+  token,
+  user: {
+    _id: user._id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    role: user.role,
+    status: user.status,
+    isPhoneVerified: user.isPhoneVerified,
+  },
+});
   } catch (error) {
     res.status(500).json({
       message: error.message,
@@ -216,12 +236,17 @@ const sendForgotPasswordOtp = async (req, res) => {
       type: "forgot-password",
     };
 
-    console.log(`Forgot Password OTP for ${phone}: ${otp}`);
+ await sendEmail(
+  user.email,
+  "Event ECE Password Reset OTP",
+  `Your Event ECE password reset OTP is ${otp}. It is valid for 5 minutes.`
+);
 
-    res.json({
-      message: "OTP sent successfully",
-      demoOtp: otp,
-    });
+res.json({
+  message: "OTP sent to your registered email successfully",
+});
+
+
   } catch (error) {
     res.status(500).json({
       message: error.message,

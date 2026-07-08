@@ -77,7 +77,7 @@ function App() {
         >
           <Route path="dashboard" element={<VendorDashboard />} />
           <Route path="add-service" element={<AddService />} />
-          <Route path="my-services" element={<MyServices />} />
+          <Route path="services" element={<MyServices />} />
           <Route path="bookings" element={<VendorBookings />} />
           <Route path="edit-service/:id" element={<EditService />} />
           <Route path="reviews" element={<VendorReviews />} />

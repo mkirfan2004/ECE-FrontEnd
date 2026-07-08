@@ -50,7 +50,7 @@ export default function EditService() {
 
       alert("Service Updated Successfully ✅");
 
-      navigate("/vendor/my-services");
+      navigate("/vendor/services");
     } catch (error) {
       console.log(error);
 

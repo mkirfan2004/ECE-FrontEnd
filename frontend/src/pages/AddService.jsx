@@ -49,7 +49,7 @@ export default function AddService() {
 
       alert("Service Created Successfully ✅");
 
-      navigate("/vendor/my-services");
+      navigate("/vendor/services");
     } catch (err) {
       console.log("Error:", err);
 
