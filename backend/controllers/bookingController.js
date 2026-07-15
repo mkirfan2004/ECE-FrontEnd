@@ -8,7 +8,11 @@ const Settings = require("../models/Settings");
 // ADMIN NOTIFICATION
 const notifyAdmin = async (message) => {
   try {
-    const admins = await User.find({ role: "admin" });
+   const admins = await User.find({
+  role: {
+    $in: ["admin", "super_admin"],
+  },
+});
 
     for (const admin of admins) {
       await Notification.create({

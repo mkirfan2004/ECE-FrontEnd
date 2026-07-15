@@ -21,7 +21,7 @@ const createAdmin = async () => {
     const hashedPassword = await bcrypt.hash("123456", 10);
 
     await User.create({
-      name: "Super Admin",
+      name: "Mohamed Kamaludeen Irfan",
       email: "mkirfan@admin.com",
       phone: "9999999999",
       password: hashedPassword,

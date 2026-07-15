@@ -56,8 +56,10 @@ export default function Booking() {
 
       if (res && res.data) {
         alert("Booking Created Successfully ✅");
-        navigate("/my-bookings");
-      }
+           navigate("/customer/my-bookings", {
+  replace: true,
+});
+              }
     } catch (error) {
       console.log("Booking Error:", error);
 

@@ -144,7 +144,7 @@ export default function Register() {
           <h2 style={styles.title}>Verify Phone OTP</h2>
 
           <p style={styles.text}>
-            OTP sent to: <strong>{phone}</strong>
+            OTP sent to: <strong>{email}</strong>
           </p>
 
           {demoOtp && (

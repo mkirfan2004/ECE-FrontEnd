@@ -61,7 +61,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
       )}
 
     <nav className="flex-1 px-4 py-6 space-y-2">
-        <NavLink to="/customer-dashboard" className={linkClass}>
+        <NavLink to="/customer/dashboard" className={linkClass}>
           <FaChartPie className="text-lg min-w-6" />
           {isOpen && <span className="ml-3">Dashboard</span>}
         </NavLink>

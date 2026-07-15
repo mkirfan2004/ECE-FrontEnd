@@ -68,7 +68,7 @@ export default function CustomerLayout() {
         )}
 
         <nav className="px-4 py-6 space-y-2">
-          <NavLink to="/customer-dashboard" className={linkClass}>
+          <NavLink to="/customer/dashboard" className={linkClass}>
             <FaChartPie className="text-lg min-w-6" />
             {isOpen && <span className="ml-3">Dashboard</span>}
           </NavLink>
@@ -78,7 +78,7 @@ export default function CustomerLayout() {
             {isOpen && <span className="ml-3">Services</span>}
           </NavLink>
 
-          <NavLink to="/my-bookings" className={linkClass}>
+          <NavLink to="/customer/my-bookings" className={linkClass}>
             <FaClipboardList className="text-lg min-w-6" />
             {isOpen && <span className="ml-3">My Bookings</span>}
           </NavLink>
